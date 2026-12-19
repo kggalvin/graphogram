@@ -81,15 +81,6 @@ export function mix(mask,all=255) {
   return color
 }
 
-export function agentColor(number,mode='assigned') {
-  if(mode==='white')return null
-  const rgb=mix(1<<(number-1)).rgb
-  if(mode!=='opposite')return rgb
-  // Rotate the seat hue by 180° without changing its lightness or saturation.
-  const sum=Math.max(...rgb)+Math.min(...rgb)
-  return rgb.map(channel=>sum-channel)
-}
-
 // A paint wheel for subtractive mixing. Yellow + blue land at green.
 // The vector sum loses chroma as more opposing pigments enter a mixture.
 const pigments = [120,240,0,189,282,56,219,328]

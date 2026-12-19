@@ -1,5 +1,5 @@
 import {Room} from './room.js?v=995bac9b348a'
-import {Stage,symbol,symbols,symbolAt,canSeePanel,turnStep} from './stage.js?v=6d4e9a1ddbb1'
+import {Stage,symbol,symbols,symbolAt,canSeePanel,turnStep} from './stage.js?v=a44a2241a475'
 import {ClubVoice} from './club-voice.js?v=995bac9b348a'
 import {SpeechInput} from './speech-input.js?v=995bac9b348a'
 import {Conversation} from './conversation.js?v=995bac9b348a'
@@ -135,7 +135,7 @@ $('resetPov').onclick=()=>setPov(0,75)
 // A personal display preference. It never alters anyone's lens or room state.
 const paletteKey='graphogram.appearance.v1'
 function appearance(){
- return {blend:$('blend').value,light:$('light').valueAsNumber,agentTint:$('agentTint').value,
+ return {blend:$('blend').value,light:$('light').valueAsNumber,
    avatarScale:$('avatarSize').valueAsNumber/100,grid:$('grid').checked}
 }
 function colorControls(){
@@ -149,18 +149,16 @@ function colorControls(){
 try{
  const saved=JSON.parse(localStorage.getItem(paletteKey)??localStorage.getItem('hyperreality.circle.colors.v1'))
  if(saved){
-   for(const key of ['blend','agentTint']){
-     if([...$(key).options].some(o=>o.value===saved[key]))$(key).value=saved[key]
-   }
+   if([...$('blend').options].some(o=>o.value===saved.blend))$('blend').value=saved.blend
    if(Number.isFinite(saved.light))$('light').value=saved.light
    if(Number.isFinite(saved.avatarScale))$('avatarSize').value=saved.avatarScale*100
    $('grid').checked=saved.grid===true
  }
 }catch{}
-$('grid').onchange=$('agentTint').onchange=$('blend').onchange=colorControls
+$('grid').onchange=$('blend').onchange=colorControls
 $('avatarSize').oninput=$('light').oninput=colorControls
 $('resetColors').onclick=()=>{
- $('blend').value='balanced';$('light').value=0;$('agentTint').value='assigned'
+ $('blend').value='balanced';$('light').value=0
  $('grid').checked=false;$('avatarSize').value=100
  colorControls()
 }
@@ -678,7 +676,7 @@ function help(){
   '<h3>Voices</h3><p>Tap Hear, turn on your mic and wait for Listening. Say “tell me a story” or “give me a dare,” then pause. English speech recognition runs on your device while connected to an agent. Switch it off in Settings. You can also type, or hum one steady note for a story or clue.</p>'+
   '<p>Ask something else and the agent improvises with a small local AI. It can make things up. Its short conversation memory clears when you disconnect from it. Models download on first use. See Settings for sizes and controls.</p>'+
   '<h3>Point of view</h3><p>In Across, drag the panorama to turn or move YOU on the circle below. The two views move together. You can select a number in either view. Each arrow moves 15° around the circle. Hold Shift for 5° steps. Both lower corners of each frame sit on the thin ring. The view starts on the arc between them. Near sets the width there and Far sets it at the opposite portrait. Both use the distance between those points as 100%. Hosts can drag agents in Circle. To see two overlap, drag one onto another and look Across. Re-space restores even spacing.</p>'+
-  '<h3>Appearance</h3><p>Avatar size scales every face and camera on your screen. In Across, each seat gets an equal share of the wall. Six seats give each band 60°. Move two seats together to mix their colors. Turn on the grid to see the curve of the room.</p><p>Balanced blends the seat colors as you move. Additive mixes light, Subtractive mixes paints and Multiply stacks tinted layers. Overlap light has the strongest effect where everyone’s view intersects.</p><p>Agent tint puts each seat’s assigned color or its opposite under the white mesh. Choose White for plain wireframes. These settings are yours alone.</p>'+
+  '<h3>Appearance</h3><p>Avatar size scales every face and camera on your screen. In Across, each seat gets an equal share of the wall. Six seats give each band 60°. Move two seats together to mix their colors. Turn on the grid to see the curve of the room.</p><p>Balanced blends the seat colors as you move. Additive mixes light, Subtractive mixes paints and Multiply stacks tinted layers. Overlap light has the strongest effect where everyone’s view intersects.</p><p>Each placeholder uses its seat color. Cameras show live video when enabled. Appearance settings only affect your view.</p>'+
   '<h3>Camera and mic</h3><p>Everyone sees your camera cutout. Parts of your background may show. Closing your last connection switches your mic off. Headphones help keep other voices out of your mic.</p>'+
   '<h3>Blind Spot</h3><p>Trade clues about the symbols behind you. Move opposite your partner or widen both views. Match agent widths to yours to see each other more easily.</p>'+
   btn('Play Blind Spot','challenge','btn gold')+' '+btn('Room options','rooms','btn'))

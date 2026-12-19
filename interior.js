@@ -1,7 +1,7 @@
 // Inward view from a unit-radius track. The wall is a surface of revolution:
 // two quarter circles meet the flat floor and ceiling tangentially. Both
 // caps continue to the axis, so there is no inner wall or opening.
-import {frustum,fieldColor} from './panorama.js?v=6d4e9a1ddbb1'
+import {frustum,fieldColor} from './panorama.js?v=a44a2241a475'
 
 const rad=Math.PI/180
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v))

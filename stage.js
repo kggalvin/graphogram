@@ -1,10 +1,10 @@
-import {interior,drawRoom} from './interior.js?v=6d4e9a1ddbb1'
+import {interior,drawRoom} from './interior.js?v=a44a2241a475'
 import {Tubes,connectionsFor} from './tubes.js?v=995bac9b348a'
-import {portrait} from './people.js?v=995bac9b348a'
+import {portrait} from './people.js?v=a44a2241a475'
 import {Portraits} from './portrait-feed.js?v=995bac9b348a'
-import {symbol,symbols,symbolAt,seatNumber,wrap,signed,unit,drawFields,mix,agentColor,circleLayout,halfPortraitHeight,turnStep} from './panorama.js?v=6d4e9a1ddbb1'
+import {symbol,symbols,symbolAt,seatNumber,wrap,signed,unit,drawFields,mix,circleLayout,halfPortraitHeight,turnStep} from './panorama.js?v=a44a2241a475'
 export {portrait,symbol,symbols,symbolAt,turnStep}
-export {canSeePanel} from './panorama.js?v=6d4e9a1ddbb1'
+export {canSeePanel} from './panorama.js?v=a44a2241a475'
 
 const clamp=(v,a,b)=>Math.min(Math.max(v,a),b)
 const px=n=>n.toFixed(2)+'px'
@@ -12,7 +12,6 @@ const place=(el,x,y,w)=>{el.style.left=px(x);el.style.top=px(y);if(w!==undefined
 const make=(type,name,parent)=>{
  const el=document.createElement(type);el.className=name;parent.append(el);return el
 }
-const color=n=>'rgb('+mix(1<<(n-1)).rgb.join(',')+')'
 const numberLabel=q=>seatNumber(q.number)
 // Heads and fields share a true bearing even in a pileup. Only their small
 // grab handles spread along the inner circle, keeping every number reachable.
@@ -197,9 +196,8 @@ export class Stage {
      const connected=!self&&this.connected.has(q.id)
      const focused=connected&&s.pair===q.id
      const avatar=q.avatar??q.portrait??index
-     const tint=q.bot ? agentColor(q.number,s.agentTint) : null
-     const artKey=avatar+'/'+(tint?.join(',')||'')
-     const ink=color(q.number)
+     const artKey=avatar+'/'+q.number
+     const ink=mix(1<<(q.number-1)).fill
      this.root.closest('#club')?.style.setProperty('--seat'+q.number,ink)
      const title=self?numberLabel(q)+' YOU. Drag or use the arrow keys to move.':(connected?'Disconnect from ':q.avail?'Connect to ':'Occupied · ')+numberLabel(q)+(q.bot?' · AI voice':' · Person')
      if(a.facing){
@@ -213,7 +211,7 @@ export class Stage {
        el.classList.toggle('hcHot',connected)
        el.classList.toggle('hcSpeaking',!!q.speaking)
        if(view.artKey!==artKey){
-         view.art.innerHTML=portrait(avatar,undefined,tint)
+         view.art.innerHTML=portrait(avatar,undefined,q.number)
          view.artKey=artKey
        }
        view.who.textContent=self?'YOU':''
