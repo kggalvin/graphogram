@@ -1,0 +1,29 @@
+English speech recognition runs in this browser.
+
+vosk-browser 0.0.8 by Ciaran O'Reilly, using Vosk and Kaldi.
+https://github.com/ccoreilly/vosk-browser
+Distributed under the Apache License 2.0. The UMD build uses LF line endings here.
+
+Vosk small American English model 0.15, Alpha Cephei, Apache License 2.0.
+https://alphacephei.com/vosk/models/vosk-model-small-en-us-0.15.zip
+Original archive SHA256 30f26242c4eb449f948e42cb302dd7a686cb29a3423a8367f99ff41780942498
+The original model files have been repacked as a gzip tar archive under model/
+for the browser loader. See APACHE-2.0.txt for the license text.
+
+Local conversation
+
+SmolLM2-135M-Instruct by Hugging Face, Apache License 2.0 (APACHE-2.0.txt).
+https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct
+GGUF quantization by bartowski.
+https://huggingface.co/bartowski/SmolLM2-135M-Instruct-GGUF
+Revision 09816acd5d99df7be770d85ea30822623dab342c
+SmolLM2-135M-Instruct-Q4_0.gguf renamed smollm2-135m-q4.gguf
+SHA256 bcc3af2849ad6095af57e9b5cd43775256efdc66e306acb529172f92d0c04b03
+
+Wllama 2.3.7 by Xuan Son Nguyen, MIT (WLLAMA-LICENSE.txt).
+https://github.com/ngxson/wllama
+Bundled as an ES module, with its single-threaded WebAssembly runtime.
+llama.cpp by the ggml authors, MIT (LLAMA-LICENSE.txt).
+https://github.com/ggml-org/llama.cpp
+
+See voice/NOTICE.txt for the local English speech synthesis credits.

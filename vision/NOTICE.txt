@@ -1,0 +1,9 @@
+MediaPipe Selfie Segmentation
+Copyright The MediaPipe Authors
+
+The unmodified browser library, computational graph, general selfie model
+and WebAssembly runtimes in this folder come from the Apache-2.0 package
+@mediapipe/selfie_segmentation 0.1.1675465747.
+https://www.npmjs.com/package/@mediapipe/selfie_segmentation/v/0.1.1675465747
+https://github.com/google-ai-edge/mediapipe
+See LICENSE.txt for the license. Only the general model is used here.

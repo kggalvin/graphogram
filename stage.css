@@ -1,0 +1,58 @@
+#stage,#panorama{isolation:isolate;position:relative;overflow:hidden;width:100%;background:#fff;container-type:size;user-select:none;-webkit-user-select:none;touch-action:pan-y}
+.hcScene,.hcField,.hcRoom,.hcMesh,.hcCords,.hcLayer,.hcKeys{position:absolute;inset:0;width:100%;height:100%}
+.hcScene{overflow:hidden}
+.hcLayer,.hcCords,.hcKeys{pointer-events:none}
+.hcCords{z-index:1}
+.hcLayer{z-index:2}
+.hcKeys{z-index:5}
+.hcSeat{position:absolute;display:block;aspect-ratio:210/232;overflow:visible;pointer-events:none;touch-action:manipulation}
+#stage .hcSeat:is(.hcOwn,.hcCanMove){cursor:grab;touch-action:none}
+.clubBust{position:absolute;inset:0;transform:rotate(var(--head-angle));pointer-events:auto}
+.hcMask,.hcMask svg,.hcCamera{position:absolute;display:block;inset:0;width:100%;height:100%}
+.hcCamera{display:none;object-fit:contain;object-position:center bottom}
+#club.monochrome .hcCamera{filter:grayscale(1)}
+.hcSeat:is([data-camera="active"],[data-camera="fallback"]) .hcMask{display:none}
+.hcSeat:is([data-camera="active"],[data-camera="fallback"]) .hcCamera{display:block}
+.hcOwn .hcCamera{transform:scaleX(-1)}
+.hcLabel{
+ position:absolute;display:flex;align-items:center;justify-content:center;gap:.38em;z-index:50000;
+ transform:translate(-50%,-50%);padding:.18em .48em;border:1px solid #777;
+ font-size:clamp(12px,1.97cqmin,17px);font-weight:550;line-height:1.15;
+ background:#fff;color:#222;pointer-events:auto;white-space:nowrap
+}
+.hcNum{font-weight:inherit}
+.hcPerson svg{display:block;width:1em;height:1em}
+.hcWho:empty{display:none}
+.hcLabel:before{content:'';width:.64em;height:.64em;background:var(--ink);border-radius:50%}
+.hcSeat:is(:hover,:focus-visible,.hcHot,.hcSpeaking) .hcLabel,.hcOwn .hcLabel{background:var(--text);color:white;border-color:var(--text)}
+.hcOwn:hover .hcLabel,.hcOwn:focus-visible .hcLabel{outline:1px solid var(--text);outline-offset:2px}
+.hcSpeaking .hcLabel{outline:2px solid #222;outline-offset:2px}
+
+.hcBusy .hcLabel{border-style:dashed;background:#eee;color:#666}
+.hcBusy{cursor:default}
+#panorama .hcScene,#panorama .hcSeat{cursor:ew-resize;touch-action:pan-y}
+#panorama .clubBust{cursor:pointer;touch-action:pan-y}
+#panorama .hcLabel{cursor:pointer}
+.hcBearing{display:block;text-align:center;font-size:clamp(11px,1.8cqmin,16px);font-weight:500;color:#424750;line-height:1.45;background:rgba(255,255,255,.83);margin:auto;width:fit-content;padding:0 .35em}
+.hcBearing:after{content:'';display:block;position:absolute;top:100%;left:50%;width:1px;height:.7em;background:#666}
+:is(#stage,#panorama).hcTurning,:is(#stage,#panorama).hcTurning .hcSeat,:is(#stage,#panorama).hcTurning .hcScene{cursor:grabbing}
+.hcBay{position:absolute;transform:translate(-50%,-50%);z-index:3;pointer-events:none}
+.hcSigil{color:#333;background:#ffffffe6;position:relative;display:grid;place-items:center}
+.hcSigil svg{width:76%;height:auto}
+.hcResidents{position:absolute;background:white;left:50%;top:calc(100% + 3px);transform:translateX(-50%);font-size:clamp(11px,1.9cqmin,15px);font-weight:500;white-space:nowrap}
+.hcResidents:empty{display:none}
+.hcLinked .hcResidents{background:#222;color:white;padding:.08em .4em}
+.hcArrow{position:absolute;top:80%;transform:translateY(-50%);border:1px solid var(--rule);pointer-events:auto;display:grid;place-items:center;height:42px;width:46px;background:white}
+.hcArrow:first-child{left:7%}
+.hcArrow:last-child{right:7%}
+.hcArrow svg{width:63%}
+.hcArrow:hover{border-color:var(--text)}
+@container(max-width:520px){
+ .hcLabel{font-size:11px;padding:.17em .32em;gap:.27em}
+ .hcLabel:before{width:.53em;height:.53em}
+ .hcArrow{width:40px;height:36px}
+}
+@container(max-width:245px){
+ .hcLabel{font-size:10px;padding:.14em .24em;gap:.18em}
+ .hcOwn .hcLabel:before{display:none}
+}

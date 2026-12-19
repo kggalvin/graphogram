@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#ffffff">
+<title>Graphogram</title>
+<meta name="description" content="Sit in a circle with people and AI performers. Move around the room, mix colors and connect voices.">
+<link rel="icon" href="./club.svg" type="image/svg+xml">
+<link rel="stylesheet" href="./club.css?v=995bac9b348a">
+<link rel="stylesheet" href="./stage.css?v=995bac9b348a">
+</head>
+<body>
+<div id="waiting" hidden>
+ <div>
+  <h2 role="status">Joining the public test room…</h2>
+  <p>Camera and microphone start off.</p>
+  <div class="inline">
+   <button class="btn gold" data-do="reset" hidden>Retry</button>
+   <button class="btn" data-do="solo">Open solo</button>
+   <button class="btn" data-do="change">Join by code</button>
+  </div>
+ </div>
+</div>
+<div id="club">
+<header id="mast">
+ <div class="identity">
+  <h1><img alt="" src="./club.svg">Graphogram</h1>
+  <nav id="views" aria-label="Viewpoint">
+   <button id="circle" data-do="circle" aria-pressed="true"><span data-icon="circle"></span>Circle</button>
+   <button id="across" data-do="across" aria-pressed="false"><span data-icon="across"></span>Across</button>
+  </nav>
+ </div>
+ <div id="controls" role="group" aria-label="Audio and video controls">
+  <div class="media">
+   <button id="mic" data-do="mic" aria-pressed="false"><span data-icon="mic"></span><span>Mic off</span></button>
+   <button id="cam" data-do="cam" aria-pressed="false" title="Everyone can see your camera cutout. Some background may show."><span data-icon="cam"></span><span>Camera off</span></button>
+   <button id="sound" data-do="sound" aria-pressed="true"><span data-icon="sound"></span><span>Sound on</span></button>
+  </div>
+  <button id="leave" data-do="leave" title="Leave the club"><span data-icon="leave"></span><span>Leave</span></button>
+ </div>
+ <div class="actions">
+  <button id="help" data-do="help" aria-label="Help and games" title="Help and games">?</button>
+  <button id="invite" data-do="invite"><span data-icon="invite"></span>Invite</button>
+  <button id="sidebar" data-do="sidebar" aria-expanded="true" aria-controls="desk" title="Hide panel" aria-label="Hide panel"><span data-icon="panel"></span><span><span id="panelVerb">Hide</span><span class="panelNoun"> panel</span></span></button>
+ </div>
+</header>
+<main>
+ <section id="panorama" aria-label="Across the room" hidden></section>
+ <section id="floor" aria-label="Club table" data-view="circle">
+  <div id="stage"></div>
+  <button id="detach" data-do="end" hidden></button>
+  <button id="listen" data-do="listen" hidden>Enable sound</button>
+  <p id="dragHint"><span data-icon="drag"></span>Drag your seat to move.</p>
+ </section>
+ <aside id="desk" aria-label="View, seats and chat">
+  <div id="viewControls">
+  <div id="pov">
+   <div class="sectionTitle">
+    <h2>Point of view</h2>
+    <button type="button" id="resetPov" title="Reset both widths">Reset</button>
+   </div>
+   <div class="sliders">
+    <div class="slider"><label for="near">Near width</label><output id="nearValue" for="near">0%</output>
+     <input id="near" type="range" min="0" max="45" value="0" step="1" aria-describedby="units">
+    </div>
+    <div class="slider"><label for="far">Far width</label><output id="farValue" for="far">75%</output>
+     <input id="far" type="range" min="20" max="220" value="75" step="1" aria-describedby="units">
+    </div>
+   </div>
+   <span id="units" class="sr">Near width starts at the bottom of your portrait. Far width is measured at the opposite portrait. Both are percentages of the distance between those points.</span>
+   <label id="agentLink"><input type="checkbox" id="syncAgents"> Match agents to my view width</label>
+   <div id="colors">
+    <div class="sectionTitle">
+     <h2>Appearance</h2>
+     <button type="button" id="resetColors" aria-label="Reset appearance">Reset</button>
+    </div>
+    <div class="slider" id="sizeRow">
+     <label for="avatarSize">Avatar size</label><output id="sizeValue" for="avatarSize">100%</output>
+     <input id="avatarSize" type="range" min="70" max="150" value="100" step="5" aria-describedby="sizeInfo">
+     <span id="sizeInfo" class="sr">Resize all avatars and camera videos in both of your views.</span>
+    </div>
+    <div class="blendRow">
+     <label for="blend">Blend mode</label>
+     <select id="blend">
+      <option value="balanced">Balanced</option>
+      <option value="additive">Additive</option>
+      <option value="subtractive">Subtractive</option>
+      <option value="multiply">Multiply</option>
+     </select>
+    </div>
+    <div class="slider">
+     <label for="light">Overlap light</label><output id="lightValue" for="light">0%</output>
+     <input id="light" type="range" min="-100" max="100" value="0" step="1">
+    </div>
+   </div>
+   <div class="blendRow" id="tintRow">
+    <label for="agentTint">Agent tint</label>
+    <select id="agentTint">
+     <option value="assigned">Assigned</option>
+     <option value="opposite">Opposite</option>
+     <option value="white">White</option>
+    </select>
+   </div>
+   <label id="gridRow"><input type="checkbox" id="grid"> Show grid in Across</label>
+  </div>
+  <details id="settings">
+   <summary>Settings</summary>
+   <fieldset>
+    <legend>Audio connections</legend>
+    <label><input type="radio" id="single" name="links" checked>One at a time</label>
+    <label><input type="radio" id="multiple" name="links">Multiple</label>
+    <p id="modeInfo">The host sets the audio mode for the room.</p>
+   </fieldset>
+   <label><input type="checkbox" id="mono">Black-and-white cameras</label>
+   <label><input type="checkbox" id="transcribe" checked>Talk to agents in English</label>
+   <p>On this device · 47 MB on first mic use with an agent.</p>
+   <label><input type="checkbox" id="improvise" checked>Let agents improvise</label>
+   <p>Local chat · 94 MB on first question, plus 18 MB for the voice. Turn off for scripted replies only.</p>
+  </details>
+  </div>
+  <div id="roomControls">
+  <section id="seating">
+   <div class="deskTop"><h2 id="roomLabel">Seats</h2><button id="audioMode" data-do="audioMode" title="Audio settings" hidden></button><button id="roomCode" data-do="invite" hidden></button></div>
+   <div id="directory" aria-label="Seats"></div>
+   <div class="management">
+    <button id="add" data-do="add"><span data-icon="plus"></span>Add agent</button>
+    <button id="space" data-do="space"><span data-icon="space"></span>Re-space</button>
+   </div>
+  </section>
+  <section id="line" aria-label="Chat">
+   <section id="mixer" hidden aria-label="My audio connections">
+    <div class="sectionTitle">
+     <h2 id="mixCount">Connections</h2>
+     <button id="endAll" data-do="endAll" hidden>Disconnect all</button>
+    </div>
+    <div id="routes"></div>
+    <p id="mixHint"></p>
+    <button id="checkVoices" class="btn" data-do="checkVoices" hidden>Hear agents together</button>
+   </section>
+   <div class="linkbar"><h2 id="connection" aria-live="polite">Chat</h2>
+    <button id="hear" class="btn" data-do="hear" hidden><span data-icon="sound"></span><span>Replay voice</span></button>
+   </div>
+   <p id="idle" class="sub">Select a number to connect.</p>
+   <div id="talk" hidden>
+    <div id="messages" role="log" aria-label="Conversation"></div>
+    <p id="agentState" role="status"></p>
+    <form id="messageForm">
+      <input id="message" aria-label="Message" maxlength="240" placeholder="Type a message…" autocomplete="off">
+      <button type="submit" aria-label="Send message"><span data-icon="send"></span></button>
+    </form>
+    <div id="game" hidden></div>
+   </div>
+  </section>
+  <div id="deskFoot"><button data-do="rooms">Room options</button><button data-do="help">Help</button></div>
+  </div>
+ </aside>
+</main>
+</div>
+<audio id="receiver" autoplay playsinline></audio>
+<dialog id="panel" aria-labelledby="dialogTitle">
+ <div class="dialogTop"><h2 id="dialogTitle"></h2><button data-do="close" aria-label="Close" id="dismiss">×</button></div>
+ <div id="inside"></div><p id="dialogError" role="status"></p>
+</dialog>
+<div id="notice" role="status" hidden></div>
+<noscript>Please turn on JavaScript to enter Graphogram.</noscript>
+<script type="module" src="./club.js?v=6d4e9a1ddbb1"></script>
+</body>
+</html>
