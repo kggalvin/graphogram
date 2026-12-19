@@ -5,7 +5,7 @@
 // Joel Palmius and Jonas Hauquier. https://creativecommons.org/publicdomain/zero/1.0/
 // https://github.com/makehumancommunity/makehuman/tree/master/makehuman/data
 // No MakeHuman application code is included.
-import {mix} from './panorama.js?v=eb557acb261f'
+import {mix} from './panorama.js?v=0c571e3f0fe6'
 
 import * as detailed from './wireframe.js?v=61d4713cf8c3'
 
@@ -210,11 +210,9 @@ function project({points,faces,eyes,pose},ink,wire){
    if(wire){
      const cliff=z-Math.min(depth[k-1],depth[k+1],depth[k-W],depth[k+W])
      const shade=cliff>7?63:pixels[k]
-     const reveal=ink ? .46*smooth((shade-110)/110) : 0
-     const backing=reveal*.85
-     const alpha=1-reveal+backing
-     for(let c=0;c<3;c++)image.data[i+c]=shade*(1-reveal+backing*(ink?.[c]??0)/255)/alpha
-     image.data[i+3]=255*alpha
+     const tint=.4+.41*smooth((shade-100)/125)
+     for(let c=0;c<3;c++)image.data[i+c]=shade*(1-tint+tint*ink[c]/255)
+     image.data[i+3]=248
      continue
    }
    const cliff=z-Math.min(depth[k-D]??-1000,depth[k+D]??-1000,depth[k-W*D]??-1000,depth[k+W*D]??-1000)
@@ -226,11 +224,12 @@ function project({points,faces,eyes,pose},ink,wire){
  return canvas.toDataURL('image/png')
 }
 const cache=new Map()
-export function portrait(index=0,control,number=(index>>>0)%8+1,skin='bright',agent=false){
+export function portrait(index=0,control,number=(index>>>0)%8+1,skin='bright'){
  const wire=skin==='wireframe'
- const ink=wire&&!agent?null:mix(1<<(number-1)).rgb
+ // Color is a property of the seat, independent of who occupies it.
+ const ink=wire&&number===3?[176,109,49]:mix(1<<(number-1)).rgb
  const id=(index>>>0)%8
- const key=[wire,id,ink?number:0].join('/')
+ const key=[wire,id,number].join('/')
  if(!control&&cache.has(key))return cache.get(key)
  const data=project(bust(id,control,skin),ink,wire)
  const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 210 232" aria-hidden="true"><image width="210" height="232" href="${data}"/></svg>`

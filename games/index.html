@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Three little games for voices, hands and friends. Graphogram, Sherlock Hmmms and Witches Brew.">
+<title>Little games</title>
+<link rel="icon" href="../club.svg">
+<link rel="stylesheet" href="./games.css">
+</head>
+<body>
+<main>
+<header>
+ <h1><svg viewBox="0 0 48 48" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.65"><path d="M4 13 24 2 44 13V35L24 46 4 35Z M4 13 24 24 44 13M24 24V46M4 35 24 2 44 35Z"/><circle cx="24" cy="24" r="8" fill="white"/><circle cx="24" cy="24" r="3" fill="currentColor"/></g></svg>Little games</h1>
+ <button id="surprise" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6h3c5 0 8 12 13 12h4l-3-3m3 3-3 3M2 18h3c1.9 0 3.4-1.6 5-3.7M14 9.5C15.4 7.6 17 6 19 6h3l-3-3m3 3-3 3"/></g></svg>Surprise me</button>
+</header>
+<nav aria-label="Games">
+ <a href="../" id="graph">
+  <div class="picture"><img src="./graph.svg" alt=""></div>
+  <div class="caption"><h2>Graphogram</h2><p>Move around a circle. Connect two voices.</p></div>
+  <span>1–8 players</span>
+ </a>
+ <a href="../../sherlock-hums/wireframe.html" id="hmm">
+  <div class="picture"><img src="./hmm.svg" alt=""></div>
+  <div class="caption"><h2>Sherlock Hmmms</h2><p>Crack a case with three suspicious hosts.</p></div>
+  <span>1–6 players</span>
+ </a>
+ <a href="https://morphazoid.com/witch.html" id="brew">
+  <div class="picture"><img src="./brew.svg" alt=""></div>
+  <div class="caption"><h2>Witches Brew</h2><p>Conduct a choir of singing hands.</p></div>
+  <span>Morphazoid</span>
+ </a>
+</nav>
+</main>
+<script>
+const button=document.getElementById('surprise')
+button.hidden=false
+button.onclick=()=>{
+ const links=document.querySelectorAll('nav a')
+ links[Math.floor(Math.random()*links.length)].click()
+}
+</script>
+</body>
+</html>

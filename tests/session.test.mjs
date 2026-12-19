@@ -1,9 +1,13 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {EventEmitter} from 'node:events'
-import {Room,Roster} from '../room.js'
+import {Room,Roster,inviteCode} from '../room.js'
 import {bust} from '../people.js'
 import {micLevel} from '../tubes.js'
+
+test('invite codes consist of three easy-to-type letters',()=>{
+  for(let i=0;i<100;i++)assert.match(inviteCode(),/^[A-HJ-NP-Z]{3}$/)
+})
 
 function connection(){
   const c=new EventEmitter()

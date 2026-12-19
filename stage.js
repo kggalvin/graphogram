@@ -1,10 +1,10 @@
-import {interior,drawRoom} from './interior.js?v=eb557acb261f'
+import {interior,drawRoom} from './interior.js?v=0c571e3f0fe6'
 import {Tubes,connectionsFor} from './tubes.js?v=61d4713cf8c3'
-import {portrait} from './people.js?v=61d4713cf8c3'
+import {portrait} from './people.js?v=0c571e3f0fe6'
 import {Portraits} from './portrait-feed.js?v=995bac9b348a'
-import {symbol,symbols,symbolAt,seatNumber,wrap,signed,unit,drawFields,mix,circleLayout,halfPortraitHeight,turnStep} from './panorama.js?v=eb557acb261f'
+import {symbol,symbols,symbolAt,seatNumber,wrap,signed,unit,drawFields,mix,circleLayout,halfPortraitHeight,turnStep} from './panorama.js?v=0c571e3f0fe6'
 export {portrait,symbol,symbols,symbolAt,turnStep}
-export {canSeePanel} from './panorama.js?v=eb557acb261f'
+export {canSeePanel} from './panorama.js?v=0c571e3f0fe6'
 
 const clamp=(v,a,b)=>Math.min(Math.max(v,a),b)
 const px=n=>n.toFixed(2)+'px'
@@ -242,7 +242,7 @@ export class Stage {
      const connected=!self&&this.connected.has(q.id)
      const focused=connected&&s.pair===q.id
      const avatar=q.avatar??q.portrait??index
-     const artKey=[s.skin,avatar,q.number,q.bot].join('/')
+     const artKey=[s.skin,avatar,q.number].join('/')
      const ink=mix(1<<(q.number-1)).fill
      this.root.closest('#club')?.style.setProperty('--seat'+q.number,ink)
      const title=self?numberLabel(q)+' YOU. Drag or use the arrow keys to move.':(connected?'Disconnect from ':q.avail?'Connect to ':'Occupied · ')+numberLabel(q)+(q.bot?' · AI voice':' · Person')
@@ -257,7 +257,7 @@ export class Stage {
        el.classList.toggle('hcHot',connected)
        el.classList.toggle('hcSpeaking',!!q.speaking)
        if(view.artKey!==artKey){
-         view.art.innerHTML=portrait(avatar,undefined,q.number,s.skin,q.bot)
+         view.art.innerHTML=portrait(avatar,undefined,q.number,s.skin)
          view.artKey=artKey
        }
        view.who.textContent=self?'YOU':''

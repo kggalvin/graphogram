@@ -1,5 +1,5 @@
-import {Room} from './room.js?v=61d4713cf8c3'
-import {Stage,symbol,symbols,symbolAt,canSeePanel,turnStep} from './stage.js?v=61d4713cf8c3'
+import {Room} from './room.js?v=0c571e3f0fe6'
+import {Stage,symbol,symbols,symbolAt,canSeePanel,turnStep} from './stage.js?v=0c571e3f0fe6'
 import {ClubVoice} from './club-voice.js?v=995bac9b348a'
 import {SpeechInput} from './speech-input.js?v=995bac9b348a'
 import {Conversation} from './conversation.js?v=995bac9b348a'
@@ -133,7 +133,7 @@ for(const key of ['near','far'])$(key).oninput=()=>setPov($('near').valueAsNumbe
 $('syncAgents').onchange=()=>setPov($('near').valueAsNumber,$('far').valueAsNumber)
 $('resetPov').onclick=()=>setPov(0,75)
 // A personal display preference. It never alters anyone's lens or room state.
-const paletteKey='graphogram.appearance.v2'
+const paletteKey='graphogram.appearance.v3'
 function appearance(){
  return {skin:$('skin').value,blend:$('blend').value,light:$('light').valueAsNumber,
    avatarScale:$('avatarSize').valueAsNumber/100,grid:$('grid').checked}
@@ -148,20 +148,21 @@ function colorControls(){
 }
 try{
  const current=localStorage.getItem(paletteKey)
- const saved=JSON.parse(current??localStorage.getItem('graphogram.appearance.v1')??localStorage.getItem('hyperreality.circle.colors.v1'))
+ const previous=localStorage.getItem('graphogram.appearance.v2')
+ const saved=JSON.parse(current??previous??localStorage.getItem('graphogram.appearance.v1')??localStorage.getItem('hyperreality.circle.colors.v1'))
  if(saved){
-   if(saved.skin==='wireframe')$('skin').value=saved.skin
+   if(current&&saved.skin==='bright')$('skin').value=saved.skin
    if([...$('blend').options].some(o=>o.value===saved.blend))$('blend').value=saved.blend
    if(Number.isFinite(saved.light))$('light').value=saved.light
    // v1 saved 100% on every page load, even if the slider was never touched.
-   if(Number.isFinite(saved.avatarScale)&&(current||saved.avatarScale!==1))$('avatarSize').value=saved.avatarScale*100
+   if(Number.isFinite(saved.avatarScale)&&(current||previous||saved.avatarScale!==1))$('avatarSize').value=saved.avatarScale*100
    $('grid').checked=saved.grid===true
  }
 }catch{}
 $('skin').onchange=$('grid').onchange=$('blend').onchange=colorControls
 $('avatarSize').oninput=$('light').oninput=colorControls
 $('resetColors').onclick=()=>{
- $('skin').value='bright';$('blend').value='balanced';$('light').value=0
+ $('skin').value='wireframe';$('blend').value='balanced';$('light').value=0
  $('grid').checked=false;$('avatarSize').value=$('avatarSize').defaultValue
  colorControls()
 }
@@ -170,7 +171,21 @@ function dragHint(){
  const text=host()&&s?.seats.some(q=>q.agent)?'Drag YOU or an agent.':'Drag YOU to move.'
  markup($('dragHint'),icon('drag')+text)
 }
+const phone=matchMedia('(max-width:620px), (max-width:950px) and (max-height:520px) and (pointer:coarse)')
+let desktopView='circle',desktopPanel=true
+function adaptLayout(){
+ const small=phone.matches
+ document.documentElement.classList.toggle('phone',small)
+ // Reuse the same controls and camera tracks on rotation.
+ if(small)$('desk').before($('mast'))
+ else $('club').prepend($('mast'))
+ setView(small?'across':desktopView)
+ showPanel(!small&&desktopPanel)
+}
+phone.addEventListener('change',adaptLayout)
 function setView(view){
+ if(phone.matches)view='across'
+ else desktopView=view
  mode=view
  for(const id of ['circle','across'])$(id).setAttribute('aria-pressed',String(id===view))
  $('floor').dataset.view=view
@@ -179,14 +194,19 @@ function setView(view){
  paintTable()
  if(matchMedia('(max-width:900px)').matches)window.scrollTo(0,0)
 }
-function showPanel(visible){
+function showPanel(visible,scroll=false){
+ if(!phone.matches)desktopPanel=visible
  if(visible)$('messages').after($('agentState'))
  else $('floor').append($('agentState'))
  $('desk').hidden=!visible
  $('sidebar').setAttribute('aria-expanded',String(visible))
  const verb=visible?'Hide':'Show'
  $('panelVerb').textContent=verb
- $('sidebar').title=verb+' panel'
+ $('sidebar').title=verb+(phone.matches?' settings and chat':' panel')
+ if(phone.matches&&scroll){
+   if(visible)$('mast').scrollIntoView({block:'start'})
+   else window.scrollTo(0,0)
+ }
  $('sidebar').setAttribute('aria-label',$('sidebar').title)
  if(visible){
    $('sidebar').classList.remove('unread')
@@ -625,7 +645,7 @@ function invite(rooms=false){
  const title=s.demo?'Public test room':s.solo&&rooms?'Solo':'Invite-only room'
  const description=s.demo?'Open this same link on another device to join. Anyone here can see a camera you turn on.':
    s.solo&&rooms?'This table is on your device. Invite someone to open a room with its own code.':
-   'Anyone with this link can enter an open seat. Share privately and keep the host tab open.'
+   'Anyone with the three-letter code can enter an open seat. Codes are easy to guess. Keep the host tab open.'
  if(rooms&&s.solo)return modal('rooms',title,'<p>'+description+'</p>'+btn('Invite','invite','btn gold')+options())
  modal('invite',title,'<p>'+description+'</p><div id="share"></div>'+options())
  if(host()&&!s.ready&&!s.demo)room.publish()
@@ -643,10 +663,11 @@ function inviteState(){
    '<p>'+esc(status||'Opening the club…')+'</p>'+(host()&&!s.demo?btn('Retry','publish','btn'):'')))
 }
 function signin(code=''){
- modal('join','Join Graphogram','<form id="admission"><label>Club code<input id="joinCode" required maxlength="12" autocomplete="off" value="'+esc(code)+'" autocapitalize="characters"></label>'+
+ modal('join','Join Graphogram','<form id="admission"><label>Club code<input id="joinCode" required maxlength="'+(code.length===8?8:3)+'" placeholder="ABC" autocomplete="off" spellcheck="false" autocorrect="off"  value="'+esc(code)+'" autocapitalize="characters"></label>'+
   '<p>You’ll get a seat number. Camera and mic start off. Everyone sees camera video and the level of an open mic. Only connected seats exchange audio.</p>'+
   '<button class="btn gold" type="submit">Join room</button></form>'+
   '<div class="inline" id="expired" hidden>'+btn('Join public test room','reset','btn')+btn('Open solo','solo','subtle')+'</div>')
+ $('joinCode').oninput=e=>{e.target.value=e.target.value.toUpperCase().replace(/[^A-Z]/g,'')}
  if(code)$('admission').querySelector('button').focus()
  else $('joinCode').focus()
  $('admission').onsubmit=async event=>{
@@ -681,7 +702,7 @@ function help(){
   '<h3>Voices</h3><p>Tap Hear, turn on your mic and wait for Listening. Say “tell me a story” or “give me a dare,” then pause. English speech recognition runs on your device while connected to an agent. Switch it off in Settings. You can also type, or hum one steady note for a story or clue.</p>'+
   '<p>Ask something else and the agent improvises with a small local AI. It can make things up. Its short conversation memory clears when you disconnect from it. Models download on first use. See Settings for sizes and controls.</p>'+
   '<h3>Point of view</h3><p>In Across, drag the panorama to turn or move YOU on the circle below. The two views move together. You can select a number in either view. Each arrow moves 15° around the circle. Hold Shift for 5° steps. Both lower corners of each frame sit on the thin ring. The view starts on the arc between them. Near sets the width there and Far sets it at the opposite portrait. Both use the distance between those points as 100%. Hosts can drag agents in Circle. To see two overlap, drag one onto another and look Across. Re-space restores even spacing.</p>'+
-  '<h3>Appearance</h3><p>Avatar size starts at 150% and ranges from 70% to 180%. Shoulder spacing follows the circle in both views. The wall in Across shows the colors behind the heads in Circle, including your own field of view and any overlaps. Turn on the grid to see the curve of the room.</p><p>Balanced blends the seat colors as you move. Additive mixes light, Subtractive mixes paints and Multiply stacks tinted layers. Overlap light has the strongest effect where everyone’s view intersects.</p><p>Bright uses simple faces in each seat’s color. Wireframe restores the detailed mesh with pale tints on agents. Cameras show live video when enabled. Appearance settings only affect your view.</p>'+
+  '<h3>Appearance</h3><p>Avatar size starts at 150% and ranges from 70% to 180%. Shoulder spacing follows the circle in both views. The wall in Across shows the colors behind the heads in Circle, including your own field of view and any overlaps. Turn on the grid to see the curve of the room.</p><p>Balanced blends the seat colors as you move. Additive mixes light, Subtractive mixes paints and Multiply stacks tinted layers. Overlap light has the strongest effect where everyone’s view intersects.</p><p>Wireframe uses detailed portraits in the seat palette. Bright uses simpler faces. On phones, tap the caret below the circle for settings and chat. Cameras show live video when enabled. Appearance settings only affect your view.</p>'+
   '<h3>Camera and mic</h3><p>Everyone sees your camera cutout and a live volume meter whenever your mic is on, even when you have no connections. Parts of your background may show. Only people you send to can hear you. Other players see the lines move with your volume. Closing your last connection switches your mic off. Headphones help keep other voices out of your mic.</p>'+
   '<h3>Blind Spot</h3><p>Trade clues about the symbols behind you. Move opposite your partner or widen both views. Match agent widths to yours to see each other more easily.</p>'+
   btn('Play Blind Spot','challenge','btn gold')+' '+btn('Room options','rooms','btn'))
@@ -746,6 +767,7 @@ async function demo(rejoining=false){
  }
 }
 function start(){
+ adaptLayout()
  stage=createStage()
  const args=new URLSearchParams(location.search)
  const code=new URLSearchParams(location.hash.slice(1)).get('join')||args.get('join')
@@ -790,7 +812,7 @@ document.addEventListener('click',async e=>{
    return
  }
  if(k==='help')return help()
- if(k==='sidebar')return showPanel($('desk').hidden)
+ if(k==='sidebar')return showPanel($('desk').hidden,true)
  if(!s)return
  if(k==='invite'){voice.unlock();return invite()}
  if(k==='publish')return room.publish()

@@ -62,11 +62,11 @@ export function canSeePanel(viewer, guest) {
 // Coloured lights. Add energies per channel in linear space, then
 // compress the highlights and balance white against the full cast.
 // Unlike source-over painting, the result is independent of drawing order.
-// Yellow, blue, warm red and leaf green anchor the first four seats.
+// Rose, blue, yellow and leaf green anchor the first four seats.
 // Violet, orange, cyan and magenta fill the gaps as the room grows.
 const lights=[
-  [255,193,3],[29,85,255],[255,35,30],[12,175,65],
-  [142,51,255],[255,96,16],[0,169,253],[247,43,155]
+  [255,34,92],[29,85,255],[255,193,3],[12,175,65],
+  [142,51,255],[255,96,16],[0,169,253],[226,40,195]
 ]
 const powers=lights.map(c=>c.map(v=>(v/255)**2))
 const energy=Array.from({length:256},(_,mask)=>[0,1,2].map(k=>
@@ -92,7 +92,7 @@ export function mix(mask,all=255) {
 
 // A paint wheel for subtractive mixing. Yellow + blue land at green.
 // The vector sum loses chroma as more opposing pigments enter a mixture.
-const pigments = [120,240,0,189,282,56,219,328]
+const pigments = [346,240,120,189,282,56,219,318]
 const wheel = [
   [255,63,69],[255,101,47],[255,151,25],[255,192,13],
   [255,220,6],[156,216,32],[42,197,92],[33,195,183],

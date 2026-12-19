@@ -7,6 +7,20 @@ const iceServers=[{urls:'stun:stun.l.google.com:19302'}]
 const label='graphogram-v1'
 const chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
 const roll=n=>[...crypto.getRandomValues(new Uint8Array(n))].map(b=>chars[b%32]).join('')
+// Short, typeable invitations. Seat IDs and private route receipts
+// continue to use their original independent identifiers.
+export function inviteCode(){
+  const letters='ABCDEFGHJKLMNPQRSTUVWXYZ'
+  let result=''
+  while(result.length<3){
+    for(const b of crypto.getRandomValues(new Uint8Array(4))){
+      if(b>=240)continue
+      result+=letters[b%letters.length]
+      if(result.length===3)break
+    }
+  }
+  return result
+}
 const clean=(s,n=24)=>typeof s==='string'?s.replace(/[<>\p{Cc}\p{Cf}]/gu,' ').replace(/\s+/g,' ').trim().slice(0,n):''
 const require=(ok,message)=>{if(!ok)throw Error(message)}
 const degrees=n=>((Math.round(n*10)/10%360)+360)%360
@@ -276,7 +290,7 @@ export class Room {
   _start(name,count,solo){
     require(!this.closed&&!this.started,'Open a new room first.')
     this.board=new Roster(name,count)
-    this.started=true;this.soloMode=solo;this.code=roll(8)
+    this.started=true;this.soloMode=solo;this.code=inviteCode()
     this._broadcast()
     if(!solo)this.publish()
     return this.state
@@ -292,7 +306,7 @@ export class Room {
     if(this.started||this.closed)return Promise.reject(Error('Open a new room first.'))
     this.code=String(code||'').toUpperCase().replace(/[ -]/g,'')
     this.name=clean(name)
-    if(!/^[A-Z2-9]{8}$/.test(this.code))return Promise.reject(Error('Enter the eight-character club code.'))
+    if(!/^(?:[A-Z]{3}|[A-Z2-9]{8})$/.test(this.code))return Promise.reject(Error('Enter the three letters of the club code.'))
     this.started=true
     return new Promise((resolve,reject)=>{
       this.accept=resolve;this.reject=reject
@@ -339,6 +353,15 @@ export class Room {
       peer.on('error',e=>{
         if(this.peer!==peer||this.closed)return
         if(this.demoMode&&host&&this.opening&&e.type==='unavailable-id')return this._retryDemo(false)
+        // The broker owns the reservation. Never reuse an occupied code
+        // or change an invitation that people are already using.
+        if(host&&this.opening&&!this.demoMode&&e.type==='unavailable-id'&&attempt<7){
+          clearTimeout(this.timeout);clearInterval(this.clock)
+          this.peer=null
+          peer.destroy()
+          this.code=inviteCode()
+          return this._network(true)
+        }
         if(this.opening)this._networkError(e.type==='peer-unavailable'?'That club is unavailable. Ask the host to keep it open.':'Could not reach the club network. Try again.')
       })
       peer.on('close',()=>{
