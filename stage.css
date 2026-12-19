@@ -56,3 +56,18 @@
  .hcLabel{font-size:10px;padding:.14em .24em;gap:.18em}
  .hcOwn .hcLabel:before{display:none}
 }
+
+/* Swap the seat dot for a three-bar level meter without moving its number. */
+.hcMeter{display:none}
+.hcLabel[data-level]::before{display:none}
+.hcLabel[data-level] .hcMeter{
+ display:block;position:relative;flex:none;width:.75em;height:.95em;
+ background:linear-gradient(currentColor,currentColor) center / 22% calc(18% + 82% * var(--level)) no-repeat
+}
+.hcMeter::before,.hcMeter::after{
+ content:'';position:absolute;top:50%;transform:translateY(-50%);width:22%;
+ height:calc(18% + 46% * var(--level));background:currentColor
+}
+.hcMeter::before{left:0}
+.hcMeter::after{right:0;height:calc(18% + 66% * var(--level))}
+.hcLabel[data-level]:not([data-level="0"]){box-shadow:0 0 0 2px var(--ink)}

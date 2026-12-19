@@ -1,6 +1,6 @@
 import {interior,drawRoom} from './interior.js?v=eb557acb261f'
-import {Tubes,connectionsFor} from './tubes.js?v=995bac9b348a'
-import {portrait} from './people.js?v=eb557acb261f'
+import {Tubes,connectionsFor} from './tubes.js?v=61d4713cf8c3'
+import {portrait} from './people.js?v=61d4713cf8c3'
 import {Portraits} from './portrait-feed.js?v=995bac9b348a'
 import {symbol,symbols,symbolAt,seatNumber,wrap,signed,unit,drawFields,mix,circleLayout,halfPortraitHeight,turnStep} from './panorama.js?v=eb557acb261f'
 export {portrait,symbol,symbols,symbolAt,turnStep}
@@ -35,6 +35,7 @@ function tagAngles(players,m){
 
 export class Stage {
  slots=new Map()
+ moveId=0
  constructor(root,panorama,callbacks={}){
    this.root=root;this.panorama=panorama;this.cb=callbacks
    this.cuts=new Portraits((id,state)=>{
@@ -61,7 +62,7 @@ export class Stage {
    })
    this.cords=make('canvas','hcCords',root)
    this.farCords=make('canvas','hcCords',panorama)
-   this.tubes=new Tubes(callbacks.voice)
+   this.tubes=new Tubes(callbacks.voice,callbacks.sendMeter)
    this.farLayer=make('div','hcLayer',panorama)
    this.layer=make('div','hcLayer',root)
    this.keys=make('div','hcKeys',panorama)
@@ -107,13 +108,16 @@ export class Stage {
    this.pointer={id:e.pointerId,view:e.currentTarget,across,agent:agent?.id,start:e.clientX,startY:e.clientY,angle,delta:signed(angle-this.bearing(e))}
    e.currentTarget.classList.add('hcTurning')
  }
+ pointerAngle(ptr,e){
+   return ptr.across?ptr.angle-(e.clientX-ptr.start)/this.pxPerDegree:this.bearing(e)+ptr.delta
+ }
  drag(e){
    const ptr=this.pointer
    if(ptr?.id!==e.pointerId)return
    const diff=e.clientX-ptr.start
    if(!ptr.moved&&Math.hypot(diff,ptr.across?0:e.clientY-ptr.startY)<4)return
    ptr.moved=true
-   ptr.last=ptr.across?ptr.angle-diff/this.pxPerDegree:this.bearing(e)+ptr.delta
+   ptr.last=this.pointerAngle(ptr,e)
    if(ptr.agent){
      this.arrange()
      this.cb.onMoveAgent?.(ptr.agent,ptr.last,false)
@@ -122,6 +126,10 @@ export class Stage {
  up(e){
    const p=this.pointer
    if(p?.id!==e.pointerId)return
+   if(e.type==='pointerup'&&(p.moved||Math.hypot(e.clientX-p.start,p.across?0:e.clientY-p.startY)>=4)){
+     p.moved=true
+     p.last=this.pointerAngle(p,e)
+   }
    this.pointer=null
    p.view.classList.remove('hcTurning')
    if(p.moved){
@@ -136,11 +144,19 @@ export class Stage {
  }
  move(angle,commit){
    if(!this.s||!this.self)return
-   this.local=wrap(angle)
-   this.arrange()
-   this.cb.onMove?.(this.local,commit)
+   if(!commit){
+     this.arrange()
+     this.cb.onMove?.(angle,false)
+     return
+   }
+   // Only the newest release may settle our local prediction. A host
+   // can confirm synchronously. The timer covers older host versions.
+   this.local=wrap(Math.round(angle*10)/10)
+   const id=++this.moveId
    clearTimeout(this.hold)
-   if(commit)this.hold=setTimeout(()=>{this.local=null;this.arrange()},750)
+   this.hold=setTimeout(()=>{this.local=null;this.arrange()},1000)
+   this.cb.onMove?.(this.local,id)
+   this.arrange()
  }
  seat(q,layer){
    const el=make('button','hcSeat',layer)
@@ -149,6 +165,8 @@ export class Stage {
    const art=make('span','hcMask',bust)
    const camera=make('canvas','hcCamera',bust)
    const name=make('span','hcLabel',el)
+   const meter=make('span','hcMeter',name)
+   meter.setAttribute('aria-hidden','true')
    const number=make('b','hcNum',name),who=make('span','hcWho',name)
    el.addEventListener('click',e=>{
      if(e.detail&&performance.now()<this.cancelClick)return
@@ -172,8 +190,26 @@ export class Stage {
    this.slots.set(q.id,slot)
    return slot
  }
+ meter(id,level,to){
+   const slot=this.slots.get(id)
+   if(!slot)return
+   clearTimeout(slot.expire)
+   if(level>=0)slot.expire=setTimeout(()=>this.meter(id,-1,[]),1400)
+   this.tubes.level(id,level,to)
+   if(slot.level===level)return
+   slot.level=level
+   for(const view of [slot,slot.facing]){
+     if(!view)continue
+     if(level<0)delete view.name.dataset.level
+     else view.name.dataset.level=String(level)
+     view.name.style.setProperty('--level',String(Math.max(0,level)/15))
+     view.name.title=level<0?'Mic off':level?'Mic active':'Mic on'
+   }
+ }
  discard(id){
    const q=this.slots.get(id)
+   clearTimeout(q.expire)
+   this.tubes.level(id,-1,[])
    this.cuts.remove(id)
    q.video.srcObject=null
    q.el.remove();q.facing?.el.remove();this.slots.delete(id)
@@ -181,6 +217,16 @@ export class Stage {
  set(s){
    if(!s?.players)return
    const entering=s.mode!==this.s?.mode
+   const reset=this.s&&s.reset!==this.s.reset
+   if(reset||s.confirm===this.moveId){
+     clearTimeout(this.hold)
+     this.local=null
+   }
+   if(reset){
+     this.pointer?.view.classList.remove('hcTurning')
+     this.pointer=null
+     for(const slot of this.slots.values())slot.bearing=undefined
+   }
    this.s=s
    this.across=s.mode==='across'
    this.self=s.players.find(q=>q.id===s.me)
@@ -196,7 +242,7 @@ export class Stage {
      const connected=!self&&this.connected.has(q.id)
      const focused=connected&&s.pair===q.id
      const avatar=q.avatar??q.portrait??index
-     const artKey=avatar+'/'+q.number
+     const artKey=[s.skin,avatar,q.number,q.bot].join('/')
      const ink=mix(1<<(q.number-1)).fill
      this.root.closest('#club')?.style.setProperty('--seat'+q.number,ink)
      const title=self?numberLabel(q)+' YOU. Drag or use the arrow keys to move.':(connected?'Disconnect from ':q.avail?'Connect to ':'Occupied · ')+numberLabel(q)+(q.bot?' · AI voice':' · Person')
@@ -211,7 +257,7 @@ export class Stage {
        el.classList.toggle('hcHot',connected)
        el.classList.toggle('hcSpeaking',!!q.speaking)
        if(view.artKey!==artKey){
-         view.art.innerHTML=portrait(avatar,undefined,q.number)
+         view.art.innerHTML=portrait(avatar,undefined,q.number,s.skin,q.bot)
          view.artKey=artKey
        }
        view.who.textContent=self?'YOU':''
@@ -249,14 +295,16 @@ export class Stage {
      const slot=this.slots.get(q.id),own=q.id===this.s.me
      const dragging=this.pointer?.moved&&q.id===(this.pointer.agent||this.s.me)
      const goal=dragging?wrap(this.pointer.last):own?this.angle():q.angle
-     if(slot.bearing===undefined||this.reduced.matches||dragging){
+     const placed=q.placed!==slot.placed
+     slot.placed=q.placed
+     if(slot.bearing===undefined||this.reduced.matches||dragging||placed||(own&&this.local!=null)){
        slot.bearing=goal
        slot.goal=goal
      }else if(goal!==slot.goal){
        slot.start=now
        slot.from=slot.bearing
        slot.turn=signed(goal-slot.from)
-       slot.duration=Math.min(390,75+Math.abs(slot.turn)*(own?6:2))
+       slot.duration=65
        slot.goal=goal
      }
      if(slot.bearing!==goal){
@@ -390,9 +438,12 @@ export class Stage {
    // Separate stacking contexts for heads and labels keep both numbers
    // reachable at a shared position.
    place(a.el,x-width/2,y-width*halfPortraitHeight,width)
-   const front=this.pointer?.agent||this.s.me
+   // The newest placement is in front on every screen, including when
+   // two people deliberately share a bearing.
+   const front=this.pointer?.moved&&(this.pointer.agent||this.s.me)
+   const below=this.s.players.filter(other=>(other.placed||0)<(q.placed||0)).length
    a.bust.style.zIndex=String(a===slot.facing?Math.round(10000*(3-depth)):
-     q.id===front?30:q.id===this.s.pair?20:this.connected.has(q.id)?10+q.number:q.number)
+     q.id===front?100:below*10+q.number)
    a.el.style.setProperty('--head-angle',angle+'deg')
    place(a.name,width/2+lx-x,width*halfPortraitHeight+ly-y)
  }

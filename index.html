@@ -8,8 +8,8 @@
 <title>Graphogram</title>
 <meta name="description" content="Sit in a circle with people and AI performers. Move around the room, mix colors and connect voices.">
 <link rel="icon" href="./club.svg" type="image/svg+xml">
-<link rel="stylesheet" href="./club.css?v=a44a2241a475">
-<link rel="stylesheet" href="./stage.css?v=995bac9b348a">
+<link rel="stylesheet" href="./club.css?v=61d4713cf8c3">
+<link rel="stylesheet" href="./stage.css?v=61d4713cf8c3">
 </head>
 <body>
 <div id="waiting" hidden>
@@ -34,7 +34,7 @@
  </div>
  <div id="controls" role="group" aria-label="Audio and video controls">
   <div class="media">
-   <button id="mic" data-do="mic" aria-pressed="false"><span data-icon="mic"></span><span>Mic off</span></button>
+   <button id="mic" data-do="mic" title="Everyone sees your mic level. Only seats you send to hear you." aria-pressed="false"><span data-icon="mic"></span><span>Mic off</span></button>
    <button id="cam" data-do="cam" aria-pressed="false" title="Everyone can see your camera cutout. Some background may show."><span data-icon="cam"></span><span>Camera off</span></button>
    <button id="sound" data-do="sound" aria-pressed="true"><span data-icon="sound"></span><span>Sound on</span></button>
   </div>
@@ -75,6 +75,13 @@
     <div class="sectionTitle">
      <h2>Appearance</h2>
      <button type="button" id="resetColors" aria-label="Reset appearance">Reset</button>
+    </div>
+    <div class="blendRow">
+     <label for="skin">Avatar skin</label>
+     <select id="skin">
+      <option value="bright">Bright</option>
+      <option value="wireframe">Wireframe</option>
+     </select>
     </div>
     <div class="slider" id="sizeRow">
      <label for="avatarSize">Avatar size</label><output id="sizeValue" for="avatarSize">150%</output>
@@ -157,6 +164,6 @@
 </dialog>
 <div id="notice" role="status" hidden></div>
 <noscript>Please turn on JavaScript to enter Graphogram.</noscript>
-<script type="module" src="./club.js?v=eb557acb261f"></script>
+<script type="module" src="./club.js?v=61d4713cf8c3"></script>
 </body>
 </html>

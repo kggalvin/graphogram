@@ -1,5 +1,5 @@
-// These scopes only read samples already present at an endpoint. Neither
-// audio nor meter data is sent to the other occupants of the room.
+// Endpoints draw their direct audio. Everyone else draws an illustrative
+// waveform from the sender's 4-bit volume meter, never audio samples.
 export function connectionsFor(seat,focus){
   if(Array.isArray(seat?.connections))return seat.connections
   const pair=seat?.pair??focus
@@ -30,6 +30,13 @@ class Input {
   }
 }
 
+export function micLevel(raw){
+  let sum=0
+  for(const v of raw)sum+=v*v
+  const rms=Math.sqrt(sum/raw.length)
+  return rms<.004?0:Math.min(15,Math.ceil(15*Math.sqrt(rms/.18)))
+}
+
 // Both traces start at their own speaker. The signed peaks shape the line
 // and each matching block's RMS travels with it as colour.
 const BLOCK=6, FRAMES=30, STEPS=BLOCK*FRAMES
@@ -41,6 +48,16 @@ class Signal {
     this.raw.fill(0)
     this.trace.fill(0)
     this.power.fill(0)
+  }
+  // The room only gets amplitude. Generate a carrier locally and let its
+  // envelope travel down the same curve as the endpoint traces.
+  envelope(level){
+    this.phase=((this.phase||0)+1)%12
+    const gain=.23*level/15
+    for(let i=0;i<BLOCK;i++){
+      this.raw[i]=gain*Math.sin((this.phase*BLOCK+i)*Math.PI/4)
+    }
+    this.push(this.raw.subarray(0,BLOCK))
   }
   push(raw=this.raw){
     const {trace,power}=this
@@ -75,13 +92,16 @@ class Channel {
     this.send=send
     this.agent=agent
   }
-  sample(mic,voice){
+  sample(mic,voice,level){
     if(this.send)this.outgoing.push(mic)
     if(this.agent){
       if(voice?.sample&&(!voice.playing||voice.playing.id===this.agent))voice.sample(this.incoming.raw,this.agent)
       else this.incoming.raw.fill(0)
-    }else this.remote.sample(this.incoming.raw)
-    this.incoming.push()
+      this.incoming.push()
+    }else if(this.remote.analyser?.context.state==='running'){
+      this.remote.sample(this.incoming.raw)
+      this.incoming.push()
+    }else this.incoming.envelope(level)
     this.active=this.incoming.trace.some(Boolean)||this.outgoing.trace.some(Boolean)
   }
   clear(){
@@ -93,6 +113,19 @@ class Channel {
     this.remote.set(null)
     this.clear()
   }
+}
+
+// One pair of histories per bystander line, shared between both views.
+class Monitor {
+  outgoing=new Signal()
+  incoming=new Signal()
+  constructor(a,b){this.a=a;this.b=b}
+  sample(level){
+    this.outgoing.envelope(level(this.a,this.b))
+    this.incoming.envelope(level(this.b,this.a))
+    this.active=this.incoming.trace.some(Boolean)||this.outgoing.trace.some(Boolean)
+  }
+  clear(){this.outgoing.clear();this.incoming.clear();this.active=false}
 }
 
 const inks=[[53,27,236],[107,14,247],[206,0,192],[252,16,91],[255,94,0]]
@@ -111,13 +144,11 @@ function arc(a,b,w,h,across,order,mine){
   const side=across?(mine?Math.tanh((.25-dx/w)*7):Math.sign(dx)||1):Math.tanh((inward+order*.08)/.036)
   const bend=across?Math.min(d*.16,m*.075):Math.min(12+d*.27,m*.073)
   const wave=Math.min(d*.115,m*.023,22)
-  // The exact cubic is cheaper than retracing a sampled waveform for
-  // every silent or third-party edge on every animation frame.
+  // Silent edges use the exact cubic.
   const bias=(1-side*side)*1.45
   const start=4*bend*(side-bias)/3,end=4*bend*(side+bias)/3
   const curve=[a.x+dx/3+nx*start,a.y+dy/3+ny*start,
                b.x-dx/3+nx*end,b.y-dy/3+ny*end,b.x,b.y]
-  if(!mine)return {a,b,curve,mine}
   // Subsample short links by an exact divisor of a moving PCM block.
   const stride=d>600?1:d>310?2:d>175?3:6
   const points=[]
@@ -163,7 +194,10 @@ function stroke(g,link){
 }
 
 export class Tubes {
-  constructor(voice){
+  constructor(voice,sendMeter){
+    this.sendMeter=sendMeter
+    this.levels=new Map()
+    this.monitors=new Map()
     this.voice=voice
     this.local=new Input()
     this.mic=new Float32Array(512)
@@ -171,6 +205,26 @@ export class Tubes {
     this.views=[]
     this.reduced=matchMedia('(prefers-reduced-motion: reduce)')
     this.reduced.addEventListener('change',this.motion)
+  }
+  level(id,value,to){
+    if(value<0)this.levels.delete(id)
+    else this.levels.set(id,{value,to})
+    if(value>0&&!this.frame&&!this.reduced.matches&&this.monitors.size)this.frame=requestAnimationFrame(this.tick)
+  }
+  routed=(from,to)=>{
+    const meter=this.levels.get(from)
+    return meter?.to.includes(to)?meter.value:0
+  }
+  // The meter runs independently of animation and playback. An open
+  // microphone remains visible even with no audio destination selected.
+  readMeter=()=>{
+    this.local.sample(this.mic)
+    const value=micLevel(this.mic)
+    const now=performance.now()
+    const to=this.destinations
+    if(value===this.sent&&to.join()===this.sentTo&&now-this.sentAt<400)return
+    this.sent=value;this.sentAt=now;this.sentTo=to.join()
+    this.sendMeter?.(value,to)
   }
   set(s,views){
     const roster=new Map(s.players.map(q=>[q.id,q]))
@@ -181,8 +235,18 @@ export class Tubes {
     // Only legacy snapshots imply mic consent from the pair. On modern
     // snapshots a missing grant never opens a new route.
     const sending=q=>(q.sendMic??!Array.isArray(me.connections))&&(!q.bot||q.id===s.pair)
-    const micChanged=this.local.set(ctx,seats.some(sending)?me.stream:null)
-    if(micChanged)this.mic.fill(0)
+    this.me=s.me
+    this.destinations=seats.filter(sending).map(q=>q.id)
+    const micChanged=this.local.set(ctx,me.stream)
+    if(micChanged){
+      clearInterval(this.meterTimer)
+      this.mic.fill(0)
+      this.sent=null
+      if(this.local.track){
+        this.readMeter()
+        this.meterTimer=setInterval(this.readMeter,80)
+      }else this.sendMeter?.(-1,[])
+    }
     for(const [id,ch] of this.channels){
       if(partners.has(id)&&roster.has(id))continue
       ch.close()
@@ -197,6 +261,16 @@ export class Tubes {
       ch.set(ctx,q,sending(q),agent?q.id:null,micChanged)
     }
     // One analyser and history per connection, projected into both views.
+    const monitors=new Map()
+    for(const q of s.players){
+      if(q===me)continue
+      for(const id of connectionsFor(q)){
+        if(id===s.me||id<=q.id||!roster.has(id))continue
+        const key=q.id+'/'+id
+        monitors.set(key,this.monitors.get(key)??new Monitor(q.id,id))
+      }
+    }
+    this.monitors=monitors
     this.views=views.map(view=>this.project(view,s,me,seats,roster))
     this.motion()
   }
@@ -208,15 +282,13 @@ export class Tubes {
     g.setTransform(dpr,0,0,dpr,0,0)
     const links=[]
     // Draw each bystander edge once. Never pass its streams to an analyser.
-    for(const q of s.players){
-      if(q===me)continue
-      for(const id of connectionsFor(q)){
-        if(id===s.me||id<=q.id)continue
-        const a=anchors.get(q.id),b=anchors.get(id),peer=roster.get(id)
-        if(!peer||!a||!b||a.offscreen||b.offscreen)continue
-        if(across&&(a.x<0||a.x>w||b.x<0||b.x>w))continue
-        links.push(arc(a,b,w,h,across,q.number<peer.number?1:-1,false))
-      }
+    for(const monitor of this.monitors.values()){
+      const a=anchors.get(monitor.a),b=anchors.get(monitor.b)
+      if(!a||!b||a.offscreen||b.offscreen)continue
+      const order=roster.get(monitor.a).number<roster.get(monitor.b).number?1:-1
+      const link=arc(a,b,w,h,across,order,false)
+      link.channel=monitor
+      links.push(link)
     }
     for(const q of seats){
       const b=anchors.get(q.id)
@@ -232,17 +304,26 @@ export class Tubes {
     }
     return {g,w,h,links}
   }
+  animated(){
+    if(this.reduced.matches)return false
+    if(this.channels.size)return true
+    for(const m of this.monitors.values()){
+      if(m.active||this.routed(m.a,m.b)||this.routed(m.b,m.a))return true
+    }
+    return false
+  }
   motion=()=>{
     if(!this.views.length)return
-    if(!this.channels.size||this.reduced.matches){
+    if(!this.animated()){
       cancelAnimationFrame(this.frame)
       this.frame=null
       for(const ch of this.channels.values())ch.clear()
+      for(const m of this.monitors.values())m.clear()
     }else if(!this.frame)this.frame=requestAnimationFrame(this.tick)
     this.draw()
   }
   tick=now=>{
-    if(!this.channels.size)return
+    if(!this.animated()){this.frame=null;return}
     this.frame=requestAnimationFrame(this.tick)
     if(now-(this.last||0)<15)return
     const tooLate=now-this.last>350
@@ -250,16 +331,22 @@ export class Tubes {
     // A single capture and animation clock serve every approved direction.
     this.local.sample(this.mic)
     let dirty=false
-    for(const ch of this.channels.values()){
+    for(const [id,ch] of this.channels){
       if(ch.active)dirty=true
       if(tooLate)ch.clear()
-      ch.sample(this.mic,this.voice)
+      ch.sample(this.mic,this.voice,this.routed(id,this.me))
       if(ch.active)dirty=true
+    }
+    for(const m of this.monitors.values()){
+      if(m.active)dirty=true
+      if(tooLate)m.clear()
+      m.sample(this.routed)
+      if(m.active)dirty=true
     }
     if(dirty)this.draw()
   }
   tint(g,{a,b,channel}){
-    if(!channel)return 'rgba(64,49,156,.52)'
+    if(channel instanceof Monitor&&!channel.active)return 'rgba(64,49,156,.52)'
     if(!channel.active)return colours[0]
     const gradient=g.createLinearGradient(a.x,a.y,b.x,b.y)
     for(let i=0;i<FRAMES;i++){
@@ -277,7 +364,7 @@ export class Tubes {
     g.lineCap=g.lineJoin='round'
     const weight=Math.min(3,Math.max(2.15,Math.min(w,h)*.0036))
     for(const link of links){
-      g.lineWidth=link.mine?weight:1.5
+      g.lineWidth=link.mine||link.channel.active?weight:1.5
       g.strokeStyle=this.tint(g,link)
       stroke(g,link)
     }
@@ -285,6 +372,8 @@ export class Tubes {
   close(){
     cancelAnimationFrame(this.frame)
     this.reduced.removeEventListener('change',this.motion)
+    clearInterval(this.meterTimer)
+    this.levels.clear();this.monitors.clear()
     this.local.set(null)
     this.mic.fill(0)
     for(const ch of this.channels.values())ch.close()

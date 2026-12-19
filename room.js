@@ -49,6 +49,8 @@ export class Roster {
     this.multiple=false
     this.revision=0
     this.sequence=0
+    this.placement=0
+    this.reset=0
     this.syncAgents=false
     this.host=this.add(name).id
     for(let i=0;i<Math.min(7,count);i++)this.bot()
@@ -164,15 +166,23 @@ export class Roster {
         this.unlink(me,a.id)
         break
       case 'move':
+      case 'placeAgent': {
+        const seat=a.op==='move'?me:other
+        if(a.op==='placeAgent'){
+          host()
+          require(seat?.agent,'Only agents can be placed by the host.')
+        }
         require(Number.isFinite(a.angle),'Choose a position on the ring.')
-        me.angle=degrees(a.angle);this.manual=true
+        // A late drag from before Re-space cannot undo the host's reset.
+        if(a.reset!==undefined&&a.reset!==this.reset)break
+        seat.angle=degrees(a.angle)
+        this.manual=true
+        if(a.commit){
+          seat.placed=++this.placement
+          if(Number.isSafeInteger(a.commit))seat.confirm=a.commit
+        }
         break
-      case 'placeAgent':
-        host()
-        require(other?.agent,'Only agents can be placed by the host.')
-        require(Number.isFinite(a.angle),'Choose a position on the ring.')
-        other.angle=degrees(a.angle);this.manual=true
-        break
+      }
       case 'pov':
         require(inRange(a.near,0,45)&&inRange(a.far,20,220),'Choose a valid viewing range.')
         require(a.agents===undefined||typeof a.agents==='boolean','Invalid agent setting.')
@@ -186,7 +196,7 @@ export class Roster {
         }
         break
       case 'rename':me.name=this.name(a.name,me);break
-      case 'space':host();this.manual=false;distribute(this.seats);break
+      case 'space':host();this.manual=false;this.reset++;distribute(this.seats);break
       case 'add':host();this.bot(a.portrait);break
       case 'remove':host();require(other?.agent,'Choose an agent to remove.');this.remove(other);break
       default:throw Error('Invalid club action.')
@@ -194,9 +204,9 @@ export class Roster {
   }
   view(id){
     const me=this.find(id)
-    return {host:this.host,me:id,pair:me.pair,avail:free(me),syncAgents:this.syncAgents,
+    return {host:this.host,me:id,reset:this.reset,confirm:me.confirm,pair:me.pair,avail:free(me),syncAgents:this.syncAgents,
       multiple:this.multiple,revision:this.revision,connections:[...me.links.keys()],
-      seats:this.seats.map(q=>({id:q.id,name:q.name,agent:q.agent,portrait:q.portrait,angle:q.angle,
+      seats:this.seats.map(q=>({id:q.id,name:q.name,agent:q.agent,portrait:q.portrait,angle:q.angle,placed:q.placed??0,
         near:q.near,far:q.far,pair:q.pair,connections:[...q.links.keys()],
         avail:this.multiple?q!==me&&!me.links.has(q.id):free(q)}))}
   }
@@ -234,8 +244,8 @@ const bounded=(q,n,ms)=>{
 }
 
 export class Room {
-  constructor({onState=noop,onLocal=noop,onStream=noop,onMessage=noop,onGame=noop,onStatus=noop}={}){
-    Object.assign(this,{onState,onLocal,onStream,onMessage,onGame,onStatus})
+  constructor({onState=noop,onLocal=noop,onStream=noop,onMessage=noop,onGame=noop,onMeter=noop,onStatus=noop}={}){
+    Object.assign(this,{onState,onLocal,onStream,onMessage,onGame,onMeter,onStatus})
     this.links=new Set()
     this.inbox=[];this.outbox=[]
     this.pending=[]
@@ -243,6 +253,7 @@ export class Room {
     this.openingLines=new Map()
     this.closingLines=new Map()
     this.adjustments=new Map()
+    this.snapshot=0
     this.attempt=0
     this.closed=false;this.ready=false
   }
@@ -367,7 +378,7 @@ export class Room {
   }
   _incoming(conn){
     if(this.closed||conn.label!==label||conn.serialization!=='binary'||this.links.size>=12){conn.close();return}
-    const link={conn,last:Date.now(),rate:[],controls:[]}
+    const link={conn,last:Date.now(),rate:[],controls:[],meters:[]}
     this.links.add(link)
     const lost=()=>this._remove(link)
     conn.on('close',lost);conn.on('error',lost)
@@ -389,6 +400,7 @@ export class Room {
           if(m.action?.op!=='disconnect')require(bounded(link.controls,48,1000),'Slow down for a moment.')
           this._action(link.id,m.action)
         }
+        else if(m.type==='meter'&&bounded(link.meters,20,1000))this._meter(link.id,m)
         else if(m.type==='signal')this._relay(link.id,m.to,m.data)
       }catch(e){
         const connect=m.action?.op==='connect'
@@ -418,6 +430,8 @@ export class Room {
       if(!m)return
       this.last=Date.now()
       if(m.type==='state'){
+        if(m.state?.snapshot!==undefined&&m.state.snapshot<=this.snapshot)return
+        this.snapshot=m.state?.snapshot??this.snapshot
         if(this.state&&this.state.me!==m.state.me)return lost()
         if(this.demoMode&&(!m.state?.demo||!m.state.ready||m.state.code!==this.code))return lost()
         this._apply(m.state,m.line,m.ticket,m.channels)
@@ -429,6 +443,7 @@ export class Room {
           this.onStatus('open','Joined the club.')
         }
       }else if(m.type==='closed')lost()
+      else if(m.type==='meter')this._meter(m.from,m)
       else if(m.type==='signal'&&this.state?.seats.some(q=>q.id===m.from&&!q.agent))this.lines?.signal(m.from,m.data)
       else if(m.type==='error'){
         if(m.connect)this._rejected(m.ticket)
@@ -464,8 +479,9 @@ export class Room {
   }
   _broadcast(){
     if(this.closed)return
+    const snapshot=++this.snapshot
     const apply=id=>{
-      const state={...this.board.view(id),code:this.code,ready:this.ready,solo:!!this.soloMode,demo:!!this.demoMode}
+      const state={...this.board.view(id),snapshot,code:this.code,ready:this.ready,solo:!!this.soloMode,demo:!!this.demoMode}
       // Only the two endpoints receive their edge token. The roster
       // exposes numbers and connections, never another pair's receipts.
       const {line,ticket,links}=this.board.find(id)
@@ -476,6 +492,24 @@ export class Room {
     const m=apply(this.board.host)
     this._apply(m.state,m.line,m.ticket,m.channels)
   }
+  // Only a coarse loudness value travels on the room channel. Use the
+  // connection's identity and the host's actual routes, never a claimed id.
+  sendMeter(level,to){
+    if(this.closed||!this.state)return
+    const message={type:'meter',level,to}
+    this._meter(this.state.me,message)
+    if(!this.board)wire(this.conn,message)
+  }
+  _meter(from,{level,to}){
+    if(!Number.isInteger(level)||level< -1||level>15||!Array.isArray(to)||to.length>7)return
+    const seat=this.state?.seats.find(s=>s.id===from&&!s.agent)
+    if(!seat)return
+    const targets=level<0?[]:seat.connections.filter(id=>to.includes(id))
+    this.onMeter(from,level,targets)
+    if(this.board)for(const link of this.links){
+      if(link.id&&link.id!==from)wire(link.conn,{type:'meter',from,level,to:targets})
+    }
+  }
   _relay(from,to,data){
     const sender=this.board.find(from),recipient=this.board.find(to)
     if(!data||typeof data!=='object'||!sender||sender.agent||!recipient||recipient.agent||from===to)return
@@ -484,6 +518,7 @@ export class Room {
   }
   _apply(s,line,ticket,channels){
     const prev=this.state
+    if(prev&&s.reset!==prev.reset)this.cancelAdjustment('move')
     this.state=s
     if(!this.lines){
       this.lines=new Lines({selfId:s.me,iceServers,onStream:this.onStream,onLocal:this.onLocal,
@@ -613,7 +648,7 @@ export class Room {
   }
   placeAgent(id,angle,commit=false){
     if(!this.board?.find(id)?.agent||!Number.isFinite(angle))return false
-    const action={op:'placeAgent',id,angle:degrees(angle)}
+    const action={op:'placeAgent',id,angle:degrees(angle),commit,reset:this.state.reset}
     if(!commit)return this._adjust(action)
     this.cancelAdjustment(action.op)
     return this._do(action)
@@ -623,9 +658,13 @@ export class Room {
     this.cancelAdjustment('placeAgent')
     return this._do({op:'space'})
   }
-  move(angle){
-    if(!Number.isFinite(angle))return false
-    return this._adjust({op:'move',angle:degrees(angle)})
+  move(angle,commit=false){
+    if(!Number.isFinite(angle)||!this.state)return false
+    const action={op:'move',angle:degrees(angle),commit,reset:this.state.reset}
+    if(!commit)return this._adjust(action)
+    // Flush the actual release immediately, never the last queued preview.
+    this.cancelAdjustment('move')
+    return this._do(action)
   }
   pov(near,far,agents=false){
     if(!Number.isFinite(near)||!Number.isFinite(far)||typeof agents!=='boolean')return false
