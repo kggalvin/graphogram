@@ -1,10 +1,10 @@
-import {interior,drawRoom} from './interior.js?v=a44a2241a475'
+import {interior,drawRoom} from './interior.js?v=eb557acb261f'
 import {Tubes,connectionsFor} from './tubes.js?v=995bac9b348a'
-import {portrait} from './people.js?v=a44a2241a475'
+import {portrait} from './people.js?v=eb557acb261f'
 import {Portraits} from './portrait-feed.js?v=995bac9b348a'
-import {symbol,symbols,symbolAt,seatNumber,wrap,signed,unit,drawFields,mix,circleLayout,halfPortraitHeight,turnStep} from './panorama.js?v=a44a2241a475'
+import {symbol,symbols,symbolAt,seatNumber,wrap,signed,unit,drawFields,mix,circleLayout,halfPortraitHeight,turnStep} from './panorama.js?v=eb557acb261f'
 export {portrait,symbol,symbols,symbolAt,turnStep}
-export {canSeePanel} from './panorama.js?v=a44a2241a475'
+export {canSeePanel} from './panorama.js?v=eb557acb261f'
 
 const clamp=(v,a,b)=>Math.min(Math.max(v,a),b)
 const px=n=>n.toFixed(2)+'px'
@@ -113,7 +113,7 @@ export class Stage {
    const diff=e.clientX-ptr.start
    if(!ptr.moved&&Math.hypot(diff,ptr.across?0:e.clientY-ptr.startY)<4)return
    ptr.moved=true
-   ptr.last=ptr.across?ptr.angle-diff*(this.span*2)/ptr.view.clientWidth:this.bearing(e)+ptr.delta
+   ptr.last=ptr.across?ptr.angle-diff/this.pxPerDegree:this.bearing(e)+ptr.delta
    if(ptr.agent){
      this.arrange()
      this.cb.onMoveAgent?.(ptr.agent,ptr.last,false)
@@ -273,7 +273,7 @@ export class Stage {
    const {radius,width,baseRadius}=layout
    drawFields(this.top,players,layout,this.s.blend,this.s.light)
    const tags=tagAngles(players,m)
-   const labelRadius=baseRadius+Math.max(8,m*.022)
+   const labelRadius=Math.max(baseRadius+Math.max(8,m*.022),Math.min(46,m*.20))
    for(const q of players){
      const angle=q.angle,vec=unit(angle),tag=unit(tags.get(q.id))
      const x=w*.5+vec.x*radius,y=h*.5+vec.y*radius
@@ -286,25 +286,33 @@ export class Stage {
      const w=this.panorama.clientWidth,h=this.panorama.clientHeight
      if(w&&h){
        const anchors=new Map()
-       this.drawAcross(players,view,w,h,Math.min(w,h),anchors)
+       this.drawAcross(players,view,w,h,Math.min(w,h),anchors,layout)
        views.push({canvas:this.farCords,anchors,w,h,across:true})
      }
    }
    this.tubes.set(this.s,views)
  }
- drawAcross(players,view,w,h,m,anchors){
-   const frame=interior({...this.self,angle:view},w,h,this.s.avatarScale)
-   this.span=frame.span
+ drawAcross(players,view,w,h,m,anchors,layout){
+   const frame=interior({...this.self,angle:view},w,h,layout)
+   this.pxPerDegree=frame.pxPerDegree
+   const crop='inset(0 '+px(frame.inset)+')'
+   this.grid.style.clipPath=this.farLayer.style.clipPath=crop
+   const margin=px(Math.max(8,frame.inset-58))
+   const tight=frame.inset<62
+   for(const arrow of this.keys.children)arrow.style.top=tight?'27px':'50%'
+   this.keys.firstElementChild.style.left=margin
+   this.keys.lastElementChild.style.right=margin
    const others=players.filter(q=>q.id!==this.s.me)
    const people=others.map(q=>frame.project(q,others))
-   drawRoom(this.grid,frame,people,this.s)
+   drawRoom(this.grid,frame,players,this.s)
    // World-fixed bearings replace the game symbols outside Blind Spot.
    // They leave the screen by cropping, never by jumping to the next bay.
    const panelSize=clamp(m*.072,25,56)
+   const bearingInset=Math.max(frame.inset,tight?55:0)+panelSize*.65
    for(const {panel,k,name,emblem,bearing} of this.panels){
      const delta=frame.relative(k*45)
      const point=frame.surface(delta,1.22,.54)
-     const visible=point&&Math.abs(delta)<frame.span+25&&Math.abs(point.x-w/2)<w/2+panelSize
+     const visible=point&&Math.abs(point.x-w/2)<w/2-bearingInset
      const play=this.s.game&&frame.contains(k*45)&&symbolAt(view)!==k
      panel.hidden=!visible&&!play
      bearing.hidden=!!this.s.game
@@ -336,15 +344,16 @@ export class Stage {
    const visible=people.filter(p=>p.visible).sort((a,b)=>a.player.number-b.player.number)
    for(const p of people)this.slots.get(p.player.id).facing.el.hidden=!p.visible
    const tagHeight=clamp(m*.035,21,30)
+   const tagX=p=>clamp(p.x,frame.inset+21,w-frame.inset-21)
    // Continue each connected seat through the crop. Its bearing selects
    // a different height along the edge, then it trails below the viewer
    // when directly behind. These anchors are for our own lines only.
    for(const partner of people){
      if(partner.visible||!this.connected.has(partner.player.id))continue
      const {x,width,delta,foot}=partner
-     const past=Math.max(0,Math.abs(x-w/2)-(w+width)/2)
+     const past=Math.max(0,Math.abs(x-w/2)+frame.inset-(w+width)/2)
      const t=clamp(past/(.3*w),0,1)
-     const side=clamp((Math.abs(delta)-frame.span)/(165-frame.span),0,1)
+     const side=clamp((Math.abs(delta)-frame.edge)/(165-frame.edge),0,1)
      const behind=clamp((Math.abs(delta)-150)/28,0,1)
      const y=Math.min(foot+tagHeight*.56,h-tagHeight)*(1-t)+h*(.42+.36*side)*t
      anchors.set(partner.player.id,{
@@ -360,7 +369,7 @@ export class Stage {
      let ahead=0,nearby=0
      for(const b of visible){
        if(b===p)continue
-       const d=Math.abs(b.x-x)/(tagHeight*2.5)
+       const d=Math.abs(tagX(b)-tagX(p))/(tagHeight*2.5)
        if(d>=1.5)continue
        const t=clamp((1.5-d)/.6,0,1)
        const weight=t*t*(3-2*t)
@@ -370,8 +379,8 @@ export class Stage {
      }
      const pitch=tagHeight*1.12
      y=Math.min(y,h-tagHeight-nearby*pitch)+ahead*pitch
-     this.position(q,x,foot-width*halfPortraitHeight,width,0,x,y,depth)
-     anchors.set(q.id,{x,y})
+     this.position(q,x,foot-width*halfPortraitHeight,width,0,tagX(p),y,depth)
+     anchors.set(q.id,{x:tagX(p),y})
    }
  }
  position(q,x,y,width,angle,lx,ly,depth){

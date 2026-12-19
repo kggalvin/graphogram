@@ -5,7 +5,7 @@
 // Joel Palmius and Jonas Hauquier. https://creativecommons.org/publicdomain/zero/1.0/
 // https://github.com/makehumancommunity/makehuman/tree/master/makehuman/data
 // No MakeHuman application code is included.
-import {mix} from './panorama.js?v=a44a2241a475'
+import {mix} from './panorama.js?v=eb557acb261f'
 
 let base
 function geometry(){

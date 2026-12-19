@@ -1,7 +1,7 @@
 // Inward view from a unit-radius track. The wall is a surface of revolution:
 // two quarter circles meet the flat floor and ceiling tangentially. Both
 // caps continue to the axis, so there is no inner wall or opening.
-import {frustum,fieldColor} from './panorama.js?v=a44a2241a475'
+import {frustum,fieldColor,unit,halfPortraitHeight,sharedSampler} from './panorama.js?v=eb557acb261f'
 
 const rad=Math.PI/180
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v))
@@ -9,36 +9,29 @@ const cove=.76, cap=.64
 const ring=phi=>({radius:cap+cove*Math.cos(phi*rad),height:cove*Math.sin(phi*rad)})
 const falloff=x=>1-x*x*(3-2*x)
 
-export function interior(viewer,w,h,scale=1){
+// Unroll the ring with one horizontal scale. A short panorama needs a
+// tighter cluster of portraits, even on a very wide screen.
+export function interior(viewer,w,h,layout){
   const frame=frustum(viewer)
-  const horizon=.435*h
-  const size=Math.min(w*.425,h*.39)*clamp(Math.pow(75/(viewer.far??75),.44),.62,1.18)*scale
+  const {portraitDegrees,eyeRadius,scale}=layout
+  // Leave one portrait of peripheral space on either side of the POV.
+  // On a narrow screen fit the whole group at the same relative spacing.
+  const edge=Math.min(150,frame.span+portraitDegrees)
+  const pxPerDegree=Math.min(h*.455*scale/portraitDegrees,w/(2*edge))
+  const width=pxPerDegree*portraitDegrees
+  const screenX=delta=>w*.5+pxPerDegree*delta
+  const inset=Math.max(0,screenX(-edge))
+  const horizon=.5*h
   const focal=h*clamp(1.08*Math.sqrt(75/(viewer.far??75)),.85,1.27)
-  // Project a point anywhere on the enclosing surface. The horizontal
-  // projection is exactly the section of the POV field at this depth.
   function surface(delta,radius,height){
-    const t=delta*rad,z=1+radius*Math.cos(t)
+    const z=1+radius*Math.cos(delta*rad)
     if(z<.04)return null
-    return {
-      x:w*.5*(1+radius*Math.sin(t)/frame.halfWidth(z)),
-      y:horizon-height*focal/z
-    }
-  }
-  // Continue past the two crop edges until the shoulders have left the
-  // viewport. This also prevents the near side of a wide lens reappearing.
-  const t=frame.span*rad
-  const edge=frame.halfWidth(1+Math.cos(t))
-  const tangent=(Math.cos(t)+frame.halfWidth(1)-frame.halfWidth(0))/edge
-  function screenX(delta){
-    const beyond=Math.abs(delta)-frame.span
-    if(beyond<=0)return surface(delta,1,0).x
-    return w*.5*(1+Math.sign(delta)*(1+beyond*rad*Math.max(.35,tangent)))
+    return {x:screenX(delta),y:horizon-height*focal/z}
   }
   function project(player,others){
     const delta=frame.relative(player.angle)
     const z=1+Math.cos(delta*rad)
-    // A small continuous depth offset breaks ties when people coincide.
-    // Nobody moves sideways to make room for a neighbour.
+    // Offset coincident bodies vertically. Preserve their true bearings.
     let overlap=0
     for(const other of others){
       if(other.number>=player.number)continue
@@ -47,12 +40,12 @@ export function interior(viewer,w,h,scale=1){
     }
     const front=overlap/(1+overlap*.45)
     const depth=z-.22*front
-    const scale=1+.60*(2-z)/(.72+z)+.11*front
-    const width=size*scale,x=screenX(delta)
-    const foot=horizon+size*.56*scale+h*.065*front+h*.059*(2-z)
-    return {player,delta,x,depth,width,foot,visible:Math.abs(delta)<174&&x+width/2>0&&x-width/2<w}
+    const x=screenX(delta)
+    const foot=Math.min(h*.98,horizon+width*halfPortraitHeight+h*.042*front)
+    const visible=Math.abs(delta)<174&&x+width/2>inset&&x-width/2<w-inset
+    return {player,delta,x,depth,width,foot,visible}
   }
-  return {...frame,w,h,view:viewer.angle,horizon,surface,screenX,project}
+  return {...frame,w,h,view:viewer.angle,horizon,surface,screenX,project,pxPerDegree,eyeRadius,inset,edge}
 }
 
 // The lines of longitude stay fixed in the room as the observer turns.
@@ -62,35 +55,36 @@ for(let i=0;i<8;i++)profile.push({radius:i*cap/8,height:-cove})
 for(let i=-90;i<=90;i+=3)profile.push(ring(i))
 for(let i=7;i>=0;i--)profile.push({radius:i*cap/8,height:cove})
 
-// The viewer counts towards the angular width but never sees their own band.
-// Sweep edges in bearing order so overlapping bands use the same seat mask
-// as Circle, independent of depth, paint order, or the zero-degree seam.
-export function wallBands(room,people){
-  const half=180/(people.length+1)
-  const edges=[]
-  for(const {player,delta} of people){
-    const bit=1<<(player.number-1)
-    for(const center of [delta-360,delta,delta+360]){
-      const left=Math.max(-room.span,center-half)
-      const right=Math.min(room.span,center+half)
-      if(left<right)edges.push({at:left,bit},{at:right,bit})
-    }
-  }
-  edges.sort((a,b)=>a.at-b.at)
+// Unwrap the same fields as Circle at eye level. The viewer's own
+// color lands on the opposite wall. A mask makes overlaps order-independent.
+function wallPoint(room,x,dpr){
+  const delta=((x+.5)/dpr-room.w/2)/room.pxPerDegree
+  const v=unit(room.view+180+delta)
+  return {x:v.x*room.eyeRadius,y:v.y*room.eyeRadius}
+}
+
+export function wallBands(room,players,dpr=1){
+  const beams=players.map(p=>({bit:1<<(p.number-1),sides:frustum(p).sides}))
+  const start=Math.round(room.inset*dpr),end=Math.round((room.w-room.inset)*dpr)
   const bands=[]
-  let mask=0,left=-room.span
-  for(const {at,bit} of edges){
-    if(mask&&at-left>1e-8)bands.push({left,right:at,mask})
-    mask^=bit
-    left=at
+  let previous=0,left=start
+  for(let x=start;x<end;x++){
+    const p=wallPoint(room,x,dpr)
+    let mask=0
+    for(const beam of beams)if(beam.sides.every(side=>side(p)>=0))mask|=beam.bit
+    if(mask===previous)continue
+    if(previous)bands.push({left,right:x,mask:previous})
+    left=x
+    previous=mask
   }
+  if(previous)bands.push({left,right:end,mask:previous})
   return bands
 }
 
-export function drawRoom(canvas,room,people,{blend,light,grid=false}={}){
+export function drawRoom(canvas,room,players,{blend,light,grid=false}={}){
   const {w,h,surface,view}=room
   const dpr=Math.min(window.devicePixelRatio||1,2)
-  const key=[w,h,dpr,view,room.span,room.halfWidth(0),blend,light,grid,...people.flatMap(p=>[p.player.number,p.delta])].join('/')
+  const key=[w,h,dpr,view,room.span,room.inset,room.pxPerDegree,room.eyeRadius,blend,light,grid,...players.flatMap(p=>[p.number,p.angle,p.near,p.far])].join('/')
   if(canvas.dataset.frame===key)return
   canvas.dataset.frame=key
   if(canvas.width!==Math.round(w*dpr))canvas.width=Math.round(w*dpr)
@@ -99,12 +93,21 @@ export function drawRoom(canvas,room,people,{blend,light,grid=false}={}){
   g.setTransform(1,0,0,1,0,0)
   g.fillStyle='#fff'
   g.fillRect(0,0,canvas.width,canvas.height)
-  const all=(1<<(people.length+1))-1
-  const edge=d=>Math.round(room.screenX(d)*dpr)
-  for(const {left,right,mask} of wallBands(room,people)){
-    const x=edge(left)
+  const all=(1<<players.length)-1
+  for(const {left,right,mask} of wallBands(room,players,dpr)){
+    if(blend==='balanced'&&mask===all&&players.length>1){
+      const sample=sharedSampler(players,light)
+      const rgba=new Uint8ClampedArray(4)
+      for(let x=left;x<right;x++){
+        const p=wallPoint(room,x,dpr)
+        sample(p.x,p.y,rgba,0)
+        g.fillStyle='rgb('+rgba[0]+','+rgba[1]+','+rgba[2]+')'
+        g.fillRect(x,0,1,canvas.height)
+      }
+      continue
+    }
     g.fillStyle=fieldColor(mask,all,blend,light).fill
-    g.fillRect(x,0,edge(right)-x,canvas.height)
+    g.fillRect(left,0,right-left,canvas.height)
   }
   if(!grid)return
   g.setTransform(dpr,0,0,dpr,0,0)

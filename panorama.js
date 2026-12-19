@@ -11,13 +11,22 @@ export const unit = a => ({ x:Math.sin(a * deg), y:-Math.cos(a * deg) })
 // The bottom edge of a portrait is a chord of the ring. Its two
 // corners meet the ring and the field starts halfway along the arc.
 export const halfPortraitHeight=116/210
-export function circleLayout(size,count,scale=1){
+export function circleLayout(size,count,scale=1.5){
   const width=size*(count>6 ? .173 : count>4 ? .189 : .203)*scale
   // Keep even the outer corners of a rotated live camera inside the square.
   const limit=Math.sqrt((size*.497)**2-(width/2)**2)-width*halfPortraitHeight
   const radius=Math.min(size*.335,limit)
   const baseRadius=radius-width*halfPortraitHeight
-  return {radius,width,baseRadius,viewRadius:Math.hypot(baseRadius,width/2)}
+  const viewRadius=Math.hypot(baseRadius,width/2)
+  // The typical shoulder tips in the 210 × 232 portrait sit at
+  // (18,196) and (192,196). Unroll their angle, allowing for the
+  // transparent margins, so touching silhouettes still touch in Across.
+  const halfShoulder=87/210
+  const shoulderRadius=baseRadius+width*36/210
+  const portraitDegrees=Math.atan2(width*halfShoulder,shoulderRadius)/halfShoulder/deg
+  // Sample the Circle background along the arc through the eyes.
+  const eyeRadius=(baseRadius+width*(232-81)/210)/viewRadius
+  return {radius,width,baseRadius,viewRadius,portraitDegrees,eyeRadius,scale}
 }
 
 // The very same edge functions drive the overhead projection and the
@@ -133,6 +142,34 @@ export function fieldColor(mask,all,mode='balanced',light=0) {
   return {rgb,fill:'rgb('+rgb.join(',')+')'}
 }
 
+// Sample a complete overlap in the same room coordinates in both views.
+export function sharedSampler(seats,light=0){
+  const fields=seats.map(p=>{
+    const {x,y}=unit(p.angle)
+    return {x,y,weight:frustum(p).halfWidth(1),rgb:lights[p.number-1]}
+  })
+  // A cluster of nearby seats or a wider beam shifts the balance.
+  for(const f of fields){
+    f.weight*=1+fields.reduce((sum,b)=>sum+f.x*b.x+f.y*b.y,0)*.75/fields.length
+  }
+  const ink=inks[(1<<seats.length)-1].paint
+  const tone=light/100
+  const tint=seats.length===2 ? .56 : .8
+  const falloff=Math.max(3.2,1.5*seats.length)
+  return (u,v,data,j)=>{
+    let r=0,green=0,b=0,total=0
+    for(const field of fields){
+      const weight=field.weight*Math.exp(falloff*(u*field.x+v*field.y))
+      total+=weight
+      r+=weight*field.rgb[0];green+=weight*field.rgb[1];b+=weight*field.rgb[2]
+    }
+    data[j++]=adjust(lerp(ink[0],r/total,tint)*.88+23,tone)
+    data[j++]=adjust(lerp(ink[1],green/total,tint)*.88+23,tone)
+    data[j++]=adjust(lerp(ink[2],b/total,tint)*.88+23,tone)
+    data[j++]=255
+  }
+}
+
 // In Balanced mode, keep the colours of the individual beams visible inside
 // the shared polygon. Sample a smooth field in room coordinates. Only this
 // small texture is interpolated: the actual boundaries stay vector sharp.
@@ -151,31 +188,9 @@ function sharedField(g,poly,seats,light){
   const left=Math.min(...x),top=Math.min(...y)
   const w=Math.max(...x)-left,h=Math.max(...y)-top
   if(w<=0||h<=0)return
-  const fields=seats.map((p,i)=>{
-    const {x,y}=unit(p.angle)
-    return {x,y,weight:frustum(p).halfWidth(1),rgb:lights[i]}
-  })
-  // A cluster of nearby seats or a wider beam shifts the balance.
-  for(const f of fields){
-    f.weight*=1+fields.reduce((sum,b)=>sum+f.x*b.x+f.y*b.y,0)*.75/fields.length
-  }
-  const ink=inks[(1<<seats.length)-1].paint
-  const tone=light/100
-  const tint=seats.length===2 ? .56 : .8
-  const falloff=Math.max(3.2,1.5*seats.length)
-  let j=0
+  const sample=sharedSampler(seats,light)
   for(let row=0;row<64;row++)for(let col=0;col<64;col++){
-    const u=left+w*(col+.5)/64,v=top+h*(row+.5)/64
-    let r=0,green=0,b=0,total=0
-    for(const field of fields){
-      const weight=field.weight*Math.exp(falloff*(u*field.x+v*field.y))
-      total+=weight
-      r+=weight*field.rgb[0];green+=weight*field.rgb[1];b+=weight*field.rgb[2]
-    }
-    image.data[j++]=adjust(lerp(ink[0],r/total,tint)*.88+23,tone)
-    image.data[j++]=adjust(lerp(ink[1],green/total,tint)*.88+23,tone)
-    image.data[j++]=adjust(lerp(ink[2],b/total,tint)*.88+23,tone)
-    image.data[j++]=255
+    sample(left+w*(col+.5)/64,top+h*(row+.5)/64,image.data,4*(64*row+col))
   }
   ctx.putImageData(image,0,0)
   g.save()
