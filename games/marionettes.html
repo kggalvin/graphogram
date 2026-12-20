@@ -8,10 +8,12 @@
 <link rel="icon" href="../graphogram/games/doll.svg">
 <link rel="stylesheet" href="./marionettes.css?v=307e5605548a">
 <script type="module" src="./marionettes.js?v=307e5605548a"></script>
+<link rel="stylesheet" href="../graphogram/games/rate-button.css?v=1">
+<script type="module" src="../graphogram/games/feedback.js?v=1"></script>
 </head>
 <body>
 <header><a href="../graphogram/games/">← gamebrain</a>
-<div id="room"><button id="host">Invite</button><button id="join">Join</button>
+<div id="room"><button type="button" data-rate="doll" title="Rate this game" aria-label="Rate this game" aria-haspopup="dialog"><span aria-hidden="true">☆</span> <span>Rate</span></button><button id="host">Invite</button><button id="join">Join</button>
 <button id="copy" hidden></button><button id="leave" hidden>Leave</button></div></header>
 <main>
 <div>

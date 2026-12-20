@@ -15,9 +15,15 @@ button,select{background:transparent;border:none;font:inherit;letter-spacing:inh
 button{gap:8px;min-height:40px}
 button svg,label svg{width:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 button,select,.tools{font-weight:520}
-#surprise{font-size:16px}
+.links,.links a{display:flex;align-items:center;font-weight:520;gap:8px}
+.links{gap:clamp(14px,2vw,30px)}
+.links a{min-height:40px}
+.links a svg{width:21px}
+#surprise{font-size:inherit}
 #surprise svg{width:23px;stroke:none}
-#surprise:hover,#expand:hover{text-decoration:underline;text-underline-offset:4px}
+.links a:hover,#surprise:hover,#expand:hover{text-decoration:underline;text-underline-offset:4px}
+#testBanner{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:8px 0;border-bottom:1px solid var(--rule);font-size:14px}
+#testBanner button{white-space:nowrap;text-decoration:underline;text-underline-offset:3px}
 .tools{padding:20px 0;font-size:14px}
 .filter{gap:17px}
 label,.views{border:1px solid #bbb;border-radius:7px}
@@ -33,10 +39,11 @@ button[aria-pressed=true],button[aria-pressed=true]:hover{background:var(--ink);
 :focus-visible{outline:2px solid #165bf9;outline-offset:2px}
 table{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed;text-align:left}
 thead th{font-size:14px;font-weight:580;border-block:1px solid var(--ink);padding:10px 16px 10px 0}
-thead th:first-child{width:29%}
-thead th:nth-child(2){width:9%}
-thead th:nth-child(3){width:28%}
-thead th:nth-child(4){width:16%}
+thead th:first-child{width:26%}
+thead th:nth-child(2){width:8.5%}
+thead th:nth-child(3){width:24%}
+thead th:nth-child(4){width:15%}
+thead .rating{width:112px}
 tbody tr{position:relative}
 tbody th,tbody td{padding:14px 24px 14px 0;border-bottom:1px solid var(--rule)}
 .game th{font-size:clamp(19px,1.62vw,23px);font-weight:550;letter-spacing:-.047em;line-height:1.12}
@@ -47,12 +54,15 @@ tbody th,tbody td{padding:14px 24px 14px 0;border-bottom:1px solid var(--rule)}
 .game:hover,.game:focus-within{background:#f6f6f6}
 .players{font-variant-numeric:tabular-nums}
 .solo,.devices{font-size:15px;color:#464646}
-.devices{padding-right:36px}
+[data-rate]{position:relative;justify-content:center;width:64px;min-height:38px;gap:5px;white-space:nowrap;font-size:14px;font-variant-numeric:tabular-nums;border-radius:6px}
+[data-rate] span:first-child{font:20px/1 Arial,sans-serif}
+[data-rate]:hover,[data-rate]:focus-visible{background:var(--ink);color:white}
 #expand{position:relative;gap:4px;color:var(--ink);text-align:left}
 #expand svg{flex:none}
 #expand[aria-expanded=true] svg{transform:rotate(180deg)}
 #experiments td{padding:0;background:#f6f6f6}
 ol{margin:0;padding:4px 20px 16px;list-style:none}
+li{display:grid;grid-template-columns:1fr auto;align-items:center;gap:12px}
 li+li{border-top:1px solid var(--rule)}
 li a{display:grid;grid-template-columns:26% 1fr 18%;gap:20px;padding:13px 0;align-items:center}
 li b{font-weight:580;letter-spacing:-.035em}
@@ -65,6 +75,7 @@ li small{font-size:14px;color:var(--muted)}
 #graph .picture{background:radial-gradient(circle at 32% 37%,#ffaaae 0 19%,transparent 20%),radial-gradient(circle at 58% 58%,#7ed4ff 0 30%,transparent 31%),#f2f2f3}
 #graph img{mix-blend-mode:multiply}
 #brew .picture{background:#9cfd7e}
+#mafia img,#improv img{width:100%;height:100%;object-fit:cover}
 #shape .picture{background:#163dea}
 #film .picture{background:linear-gradient(113deg,#ea3421 0 62%,#00b9c6 62%)}
 #film img{width:100%;height:100%;object-fit:cover;mix-blend-mode:multiply}
@@ -83,7 +94,8 @@ li small{font-size:14px;color:var(--muted)}
  body{font-size:15px}
  tbody td,tbody th{padding-right:14px}
  .solo,.devices{font-size:14px}
- .devices{padding-right:28px}
+ thead .rating{width:100px}
+ #expand{gap:2px;font-size:13px}
  .game a::before{width:20px}
 }
 @media screen and (max-width:920px){
@@ -91,11 +103,12 @@ li small{font-size:14px;color:var(--muted)}
  thead{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
  tbody{border-top:1px solid}
  tbody th,tbody td{border:0;padding:0}
- .game{padding:16px 0;display:grid;grid-template-columns:1fr auto;gap:5px 15px;align-items:center;border-bottom:1px solid var(--rule)}
+ .game{padding:16px 0;display:grid;grid-template-columns:1fr auto auto;gap:5px 15px;align-items:center;border-bottom:1px solid var(--rule)}
  .game th{font-size:clamp(19px,4.2vw,26px)}
- .game a::before{top:29px}
+ .game a::before{top:40px}
  .picture{width:80px}
- .players{font-size:14px;padding-right:28px}
+ .players{font-size:14px}
+ .rating{grid-column:3;grid-row:1;padding-right:28px}
  .players::after{content:' players'}
  #brew .players::after{content:' player'}
  .play,.solo,.devices{grid-column:1/-1}
@@ -112,21 +125,33 @@ li small{font-size:14px;color:var(--muted)}
 }
 @media screen and (max-width:540px){
  header{padding:22px 0}
- #surprise{gap:6px;font-size:14px}
+ .links{font-size:14px}
+ .links a{gap:4px}
+ .links a svg{display:none}
+ #surprise{gap:6px}
  #surprise svg{width:18px}
  .tools{padding:14px 0}
  .filter{gap:9px}
  .views span{display:none}
  .views button{padding:0 10px}
  #count{font-size:13px}
- .game{grid-template-columns:1fr;gap:4px}
+ .game{grid-template-columns:1fr auto;gap:4px}
+ .rating{grid-column:2;grid-row:1/3;padding-right:24px}
  .game th{position:static;font-size:21px}
- .game a{padding:0 25px 0 90px;min-height:27px}
+ .game a{padding-left:90px;min-height:27px}
  .game a::before{top:40px}
  .picture{position:absolute;left:0;top:16px}
  .players{padding-left:90px;color:var(--muted);font-size:13px}
  .play{padding:7px 0 5px}
- ol{padding:0 12px 8px}
+ ol{padding:0 8px 8px}
+ li{gap:4px}
+ li a{grid-template-columns:1fr}
+ li small{grid-row:3}
+}
+@media screen and (max-width:455px){
+ #surprise span{display:none}
+ #surprise{justify-content:center;min-width:34px}
+ #surprise svg{width:21px}
 }
 @media screen and (max-width:370px){
  h1{font-size:29px}
@@ -136,7 +161,7 @@ li small{font-size:14px;color:var(--muted)}
  .game a{padding-left:78px}
  .picture{width:68px}
  .players{padding-left:78px}
- #surprise{font-size:13px}
+ .links{gap:9px;font-size:13px}
 }
 
 /* The gallery uses the same links and filters as the comparison table. */
@@ -144,13 +169,14 @@ li small{font-size:14px;color:var(--muted)}
  [data-view=gallery] table,[data-view=gallery] tbody,[data-view=gallery] #experiments,[data-view=gallery] #experiments td{display:block}
  [data-view=gallery] thead{display:none}
  [data-view=gallery] tbody{border-top:1px solid}
- [data-view=gallery] .game{display:grid;grid-template-columns:1fr;gap:0;border-bottom:1px solid var(--rule);padding:24px 0}
+ [data-view=gallery] .game{display:grid;grid-template-columns:1fr auto;gap:0;border-bottom:1px solid var(--rule);padding:24px 0}
  [data-view=gallery] .game th,[data-view=gallery] .game td{border:0}
  [data-view=gallery] .game th{padding:0;font-size:clamp(27px,3.7vw,50px);grid-column:1/-1}
  [data-view=gallery] .game a{display:flex;justify-content:space-between;padding:0;flex-direction:column;align-items:flex-start;gap:14px}
  [data-view=gallery] .picture{position:static;width:100%}
- [data-view=gallery] .game a::before{top:auto;bottom:24px;transform:none}
- [data-view=gallery] .players{grid-column:1/-1;grid-row:3;padding:10px 0 0;color:var(--muted);font-size:14px}
+ [data-view=gallery] .game a::before{top:auto;bottom:34px;transform:none}
+ [data-view=gallery] .players{grid-column:1;grid-row:3;padding:8px 0 0;color:var(--muted);font-size:14px;align-self:center}
+ [data-view=gallery] .rating{grid-column:2;grid-row:3;padding:8px 34px 0 0}
  [data-view=gallery] .players::after{content:' players'}
  [data-view=gallery] #brew .players::after{content:' player'}
  [data-view=gallery] .play{grid-column:1/-1;padding:10px 0 0}
@@ -159,14 +185,14 @@ li small{font-size:14px;color:var(--muted)}
  [data-view=gallery] #expand{font-size:15px;min-height:36px;margin:0}
 }
 @media screen and (min-width:761px){
- [data-view=gallery] .game{display:block;padding:0 68px 0 32%;min-height:clamp(168px,20vw,282px);align-content:center}
- [data-view=gallery] .game th,[data-view=gallery] .game td:not(.devices,.solo),[data-view=gallery] #assemblage .solo{display:block}
+ [data-view=gallery] .game{grid-template-columns:max-content 1fr;padding:12px 68px 12px 32%;min-height:clamp(168px,20vw,282px);align-content:center}
+ [data-view=gallery] .rating{padding:8px 0 0 18px}
  [data-view=gallery] .picture{width:29%;position:absolute;left:0;top:50%;transform:translateY(-50%)}
  [data-view=gallery] .game a::before{top:50%;transform:translateY(-50%);width:42px;height:42px}
  [data-view=gallery] .play{font-size:clamp(16px,1.4vw,19px);color:#474747}
 }
 @media print{
- #surprise,.tools{display:none}
+ .links,.tools,.rating,[data-rate],#testBanner{display:none}
  header{padding:10px 0}
  h1{font-size:30px}
  main{width:100%;padding:0}

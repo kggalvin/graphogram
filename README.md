@@ -8,6 +8,21 @@ A live video circle for up to eight people and AI performers. Drag a seat, turn 
 
 [Marionettes](https://kggalvin.github.io/graphogram/games/marionettes.html) and the individual stage shows have their own entry pages in `games/`. They share video and performance modules with the adjacent `sherlock-hums/` site. To preview the full menu, serve a parent directory containing both checkouts, named `graphogram/` and `sherlock-hums/`.
 
+## Playtests
+
+[Playtests](https://kggalvin.github.io/graphogram/games/playtest.html) collects feedback from the 15 games and the 12 experiments inside The Wrong Body. **Rate** opens a five-star question and optional survey. For the external Witches Brew, return to its row to rate it.
+
+1. Select **Start playtest**, keep the dashboard tab open and share its temporary link with trusted testers. Use **Open games** to play in a second tab.
+2. Testers open the link, choose any game in that tab and use the game's own invitation or room code for multiplayer. **Send to host** sends one response directly via WebRTC. A receipt confirms storage in the host browser. If a connection fails, retry or download the answer for **Import answers**.
+3. Use the game, source and build filters to review scores, common problems, actions worth keeping and ideas for the next variation. **Copy AI brief** and **Summary JSON** include only aggregate results. They exclude notes, answer IDs and submission times. The dashboard proposes experiments locally. It never calls a model or changes a live game.
+4. **Export all with notes** backs up every response in this browser, including free text. Keep that file private. Review and remove individual responses under **Responses**. Removing a response cannot erase copies someone already received.
+
+There is no central database or account login. The playtest link identifies a temporary inbox, not an authenticated person. Treat it like a room code, avoid personal details and stop the inbox when done. A guest can leave from the lobby. The invitation expires in that tab after six hours. Sessions may fail on networks that block direct peer connections. A player may save locally without sending. No chat, media, room code or device data is attached to ratings.
+
+Each browser gets one editable response per game and build. Re-importing the same answer ID keeps its latest version. These are responses, not verified unique people. The inbox is capped at 2,000 records, subject to browser storage limits. Compare similar groups and treat small samples as provisional.
+
+Add new game IDs and action choices in `games/signals.js` and match them to `data-rate` in the lobby and on the stage. Preserve old labels when adding options so saved answers still validate. Increment `build` in `games/responses.js` for the next round of testing. Run `npm test` before publishing.
+
 On phones, Across sits above the full Circle. Tap the caret by **Settings & chat** under the media controls to open or close the panel.
 
 ## Try a first scene

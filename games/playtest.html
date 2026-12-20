@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Playtests · gamebrain</title>
+<link rel="icon" href="./gamebrain.svg">
+<link rel="stylesheet" href="./playtest.css?v=1">
+<script type="module" src="./playtest.js?v=1"></script>
+</head>
+<body>
+<main>
+<header>
+ <a href="./" id="home"><img src="./gamebrain.svg" alt="" width="40" height="35">gamebrain</a>
+ <a href="./" id="open" target="_blank" rel="noopener">Open games ↗</a>
+</header>
+<div class="bar heading">
+ <h1>Playtests</h1>
+ <button id="start" class="solid">Start playtest</button>
+</div>
+<div id="live" hidden>
+ <div class="bar">
+  <strong id="state" role="status"></strong>
+  <button id="stop">Stop</button>
+ </div>
+ <div class="line" id="share" hidden>
+  <input id="url" readonly aria-label="Invite link">
+  <button id="copyInvite">Copy link</button>
+ </div>
+ <p>Keep this tab open. Only share this temporary link with trusted testers. They can play any game, choose Rate and send their answers here. Share game room codes separately to play together.</p>
+</div>
+<p id="intro">Choose <b>Rate</b> beside any game to try it yourself. Start a playtest to collect other players’ answers in this tab.</p>
+<div class="bar filters">
+ <div class="line">
+  <select aria-label="Game" id="game"><option value="">All games</option></select>
+  <select aria-label="Source" id="source">
+   <option value="">All answers</option><option value="mine">My ratings</option><option value="live">From links</option><option value="file">From files</option>
+  </select>
+  <select aria-label="Build" id="build"><option value="">All builds</option></select>
+ </div>
+ <button id="import">Import answers</button><input type="file" multiple accept=".json,application/json" id="file" hidden>
+</div>
+<p id="notice" role="status"></p>
+<div id="empty" hidden>
+ <img src="./gamebrain.svg" width="70" height="60" alt="">
+ <h2>No ratings yet</h2>
+ <p>Ratings appear here as they arrive. You can also import a downloaded answer.</p>
+</div>
+<div id="report" hidden>
+ <div class="metrics">
+  <div><strong id="count">0</strong><span>Ratings</span></div>
+  <div><strong id="average">—</strong><span>Out of 5</span></div>
+  <div><strong id="again">—</strong><span>Would play again</span></div>
+ </div>
+ <section>
+  <div class="bar">
+   <h2>What to test next</h2>
+   <div class="line">
+    <button id="export">Summary JSON</button>
+    <button id="copy" class="solid">Copy AI brief</button>
+   </div>
+  </div>
+  <div id="ideas"></div>
+  <details><summary>Preview AI brief</summary><textarea readonly aria-label="AI brief" id="brief" rows="10"></textarea></details>
+  <p>Suggestions come from the checked answers. Notes stay out of the brief and summary. No AI service receives your data here.</p>
+ </section>
+ <section>
+  <h2>Survey answers</h2>
+  <div class="signals">
+   <div><h3>Keep</h3><div id="keep"></div></div>
+   <div><h3>Got in the way</h3><div id="snag"></div></div>
+   <div><h3>Try next</h3><div id="wish"></div></div>
+  </div>
+  <p>Counts include only responses that answered the question and had that choice. Players can pick more than one option.</p>
+ </section>
+ <section>
+  <h2>By game</h2>
+  <div class="scroll">
+   <table>
+    <thead><tr><th scope="col">Game</th><th scope="col">Ratings</th><th scope="col">Stars</th><th scope="col">Play again</th></tr></thead>
+    <tbody id="rows"></tbody>
+   </table>
+  </div>
+  <p>Open a title to compare group sizes and builds. Different groups can change the results.</p>
+ </section>
+ <section>
+  <div class="bar">
+   <h2>Responses</h2>
+   <button id="backup">Export all with notes</button>
+  </div>
+  <details><summary id="view"></summary><div id="answers"></div></details>
+ </section>
+</div>
+<footer>
+ <p>Stored in this browser. Closing a live inbox ends collection. Export a backup before clearing site data.</p>
+ <p>Backups include all games, even when filtered. Answer files include ratings, selected options, notes, version, time and a random response ID. Only share them with people you trust.</p>
+</footer>
+<noscript>Enable JavaScript to view your playtests.</noscript>
+</main>
+</body>
+</html>

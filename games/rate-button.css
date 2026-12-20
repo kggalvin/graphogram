@@ -1,0 +1,18 @@
+/* Keep each game's controls and colors. Leave room for codes on small screens. */
+button[data-rate]{display:inline-flex;align-items:center;justify-content:center;gap:.25em;white-space:nowrap}
+button[data-rate] [aria-hidden]{font:19px/1 Arial,sans-serif}
+#deskFoot{flex-wrap:wrap;gap:0 8px}
+@media(max-width:470px){
+ header button[data-rate]{min-width:36px;padding-inline:.3em}
+ header .row:has([data-rate=shape]) button{font-size:.8rem;padding-inline:.3em}
+}
+@media(max-width:420px){
+ header :not(.actions)>button[data-rate] span:last-child{display:none}
+ header #room{gap:3px}
+ header #room button{font-size:.8rem;padding-inline:.3em;min-height:36px}
+}
+@media(max-width:350px){
+ header .actions button[data-rate] span:last-child{display:none}
+ header:has([data-rate=shape]),header .row:has([data-rate=shape]){gap:2px}
+ header .row:has([data-rate=shape]) #sound:before{display:none}
+}

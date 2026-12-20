@@ -1,0 +1,84 @@
+@font-face{font-family:DM;src:url(../fonts/dm-sans.woff2);font-weight:100 1000;font-display:swap}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{font:16px/1.42 DM,Arial,sans-serif;letter-spacing:-.017em;color:#171717;background:white;margin:0}
+main{width:min(1050px,92vw);margin:auto;padding-bottom:40px}
+header,.bar,.line,#home,.answer{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header,.bar{justify-content:space-between}
+header{padding:20px 0;border-bottom:2px solid}
+#home{font-size:31px;letter-spacing:-.078em;font-weight:615}
+#open{font-size:15px}
+a,button,select{color:inherit;cursor:pointer;text-decoration:none}
+#open:hover,summary:hover{text-decoration:underline}
+button,select,input,textarea{font:inherit;font-size:14px;font-weight:500;padding:9px 13px;background:#fff;border:1px solid #aaa;border-radius:7px;min-height:41px;max-width:100%;letter-spacing:-.012em}
+button:hover,select:hover{background:#f4f4f4;border-color:#222}
+.solid{background:#181818;color:white;border-color:#181818}
+.solid:hover{background:#333}
+:focus-visible{outline:2px solid #3253fc;outline-offset:2px}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(36px,6vw,62px);font-weight:525;line-height:1.12;letter-spacing:-.067em}
+h2{font-size:clamp(23px,3vw,31px);font-weight:540;letter-spacing:-.048em}
+h3{font-size:18px;font-weight:560;letter-spacing:-.029em}
+p{font-size:14px;color:#545454;margin-top:10px}
+.heading{margin:30px 0 12px}
+#start{font-size:16px;padding:11px 18px}
+#live{background:#edfc9b;padding:16px;margin:18px 0;border-radius:9px}
+#live p{color:#242d04}
+#live strong{font-size:18px}
+#share{margin-top:12px}
+#url{min-width:0;flex:1}
+.filters{margin:25px 0 0;padding:16px 0;border-block:1px solid}
+#notice:empty{display:none}
+#notice{background:#f1f1f1;color:#111;padding:10px 14px}
+#empty{text-align:center;margin:68px 0 86px}
+#empty img{margin-bottom:15px}
+section,.metrics,footer{padding:25px 0}
+section,.metrics{border-bottom:1px solid #bababa}
+.metrics,.signals{display:grid;grid-template-columns:repeat(3,1fr);gap:3vw}
+.metrics div{display:grid}
+.metrics strong{font-size:clamp(28px,4.4vw,48px);font-weight:490;letter-spacing:-.055em;line-height:1.12}
+.metrics span{color:#525252;font-size:14px}
+#ideas p{color:#161616;font-size:17px;max-width:75ch}
+details{margin:18px 0 0}
+summary{cursor:pointer;font-weight:550;font-size:15px;width:fit-content}
+textarea{width:100%;margin-top:15px;line-height:1.5}
+.signals{margin:22px 0}
+.stat{display:flex;align-items:baseline;justify-content:space-between;padding:8px 0;font-size:14px;gap:6px;border-bottom:1px solid #dedede}
+.stat b{font-weight:560;font-variant-numeric:tabular-nums;white-space:nowrap}
+.scroll{overflow:auto}
+table{border-collapse:collapse;font-size:15px;text-align:left;width:100%;margin:12px 0 6px}
+th,td{border-bottom:1px solid #ddd;padding:12px 12px 12px 0;vertical-align:top;text-align:right}
+th:first-child{text-align:left;width:45%}
+td,thead th{white-space:nowrap}
+th{font-weight:575}
+td:last-child,th:last-child{padding-right:0}
+table details{margin:0}
+table p{font-size:14px;font-weight:400}
+.answer{border-top:1px solid #ddd;padding:15px 0;align-items:flex-start}
+.answer div{flex:1;min-width:0;overflow-wrap:anywhere}
+.answer p{margin:4px 0}
+.answer button{min-height:35px;padding:5px 10px}
+#answers{max-height:480px;overflow:auto;margin-top:15px}
+footer p{margin:2px 0}
+@media(max-width:680px){
+ #home{font-size:25px}
+ #home img{width:32px;height:28px}
+ header{padding:14px 0}
+ .heading{margin:20px 0 10px}
+ #start{font-size:14px;padding:9px 12px}
+ #intro{font-size:14px}
+ .filters{margin-top:15px}
+ .line{gap:6px}
+ .filters .line{width:100%}
+ .filters select{flex:1;padding-inline:7px}
+ #game{flex-basis:100%}
+ .signals{grid-template-columns:1fr;gap:20px}
+ th,td,table summary{font-size:13px}
+ th,td{padding-right:8px}
+ .metrics span{font-size:13px}
+ #ideas p{font-size:15px}
+ input,textarea{font-size:16px}
+ section,.metrics{padding:18px 0}
+ #report .line{width:100%}
+ #report .line button{flex:1;padding-inline:7px}
+}

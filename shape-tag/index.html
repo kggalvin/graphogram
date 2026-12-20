@@ -9,12 +9,14 @@
 <link rel="icon" href="./shape-tag.svg">
 <link rel="stylesheet" href="./style.css?v=faed8c22e8e0">
 <script type="module" src="./app.js?v=faed8c22e8e0"></script>
+<link rel="stylesheet" href="../games/rate-button.css?v=1">
+<script type="module" src="../games/feedback.js?v=1"></script>
 </head>
 <body>
 <main>
 <header>
  <a href="../games/">← gamebrain</a>
- <div class="row"><button data-do="rules" class="bare">Rules</button><button id="sound" aria-pressed="true" data-do="sound">Sound on</button><button id="leave" hidden data-do="leave">Leave</button></div>
+ <div class="row"><button type="button" data-rate="shape" title="Rate this game" aria-label="Rate this game" aria-haspopup="dialog"><span aria-hidden="true">☆</span> <span>Rate</span></button><button data-do="rules" class="bare">Rules</button><button id="sound" aria-pressed="true" data-do="sound">Sound on</button><button id="leave" hidden data-do="leave">Leave</button></div>
 </header>
 <section id="home">
  <div class="poster">

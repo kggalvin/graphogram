@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 330 200">
+ <defs>
+  <path id="head" d="M0 244V-30H62C99-30 146-14 149 44L144 59 165 91Q166 94 147 97L150 106 135 112 150 116Q143 121 146 130Q149 144 133 145L106 142 101 162Q102 178 136 184L156 244Z"/>
+  <g id="echo">
+   <use href="#head"/>
+   <use href="#head" x="-9" fill="#19131d"/>
+   <use href="#head" x="-18"/>
+   <use href="#head" x="-27" fill="#19131d"/>
+  </g>
+  <g id="chorus">
+   <use href="#echo"/><use href="#echo" x="-36"/><use href="#echo" x="-72"/>
+   <use href="#echo" x="-108"/><use href="#echo" x="-144"/>
+  </g>
+ </defs>
+ <path fill="#ff5738" d="M0 0H330V200H0Z"/>
+ <use href="#chorus" fill="#edff62" y="21"/>
+ <use href="#chorus" fill="#edff62" transform="translate(330 -12) scale(-1 1)"/>
+ <path fill="#19131d" d="M67 74L128 78 104 91 55 86ZM262 45L202 44 226 57 272 57Z"/>
+ <path fill="#edff62" d="M83 78L121 80 97 86ZM247 48L209 47 232 54Z"/>
+</svg>

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 330 200">
+ <defs>
+  <clipPath id="lid"><path d="M40 84Q156-18 295 75Q174 167 40 84Z"/></clipPath>
+  <pattern id="lights" width="17" height="20" patternUnits="userSpaceOnUse"><path fill="#f6eed9" d="M0 1h4v6H0zM8 12h4v6H8z"/></pattern>
+ </defs>
+ <path fill="#ec4028" d="M0 0H330V200H0Z"/>
+ <path fill="#101112" d="M17 92Q164-50 317 75Q156 182 17 92Z"/>
+ <g clip-path="url(#lid)">
+  <path fill="#f6eed9" d="M0 0H330V200H0Z"/>
+  <circle fill="#ec4028" stroke="#101112" stroke-width="5" cx="174" cy="68" r="53"/>
+  <circle fill="#101112" cx="174" cy="68" r="32"/>
+  <circle fill="#f6eed9" cx="185" cy="54" r="11"/>
+ </g>
+ <path stroke="#101112" stroke-width="13" d="M0 6L330-14M0 36L330 16M0 68L330 48M0 111L330 91M0 140L330 120"/>
+ <path stroke="#101112" stroke-width="3" d="M26 0V200M310 0V200"/>
+ <path fill="#101112" d="M0 200V118H18V125H42V160H64V128H72V114H79L83 86 86 114H92V128H99V171H119V150H141V132H161V154H187V165H201V144H219V124H227V112H234L237 90 240 112H247V124H254V156H266V140H287V160H307V130H330V200Z"/>
+ <path fill="url(#lights)" d="M4 133H35V177H4ZM70 136H94V192H70ZM144 146H156V189H144ZM223 130H250V172H223ZM270 149H284V180H270ZM311 143H328V195H311Z"/>
+</svg>

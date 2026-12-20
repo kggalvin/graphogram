@@ -1,8 +1,9 @@
 // A common set of stage controls. Each entry owns its programme and room.
+const ratingId={jam:'patch',show:'bots',film:'film',shoulder:'eye',radio:'radio'}[document.documentElement.dataset.piece]
 document.body.insertAdjacentHTML('afterbegin',`<div id="wrap">
 <header>
  <a class="wordmark" href="../graphogram/games/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12H3l8-8m-8 8 8 8" stroke="currentColor" stroke-width="1.6" fill="none"/></svg>gamebrain</a>
- <div class="actions"><span id="status" class="mono"></span><button data-do="sound" id="sound" aria-label="Toggle show sound"></button><button data-do="rules" id="rules">How to play</button><button id="leave" data-do="leave" hidden>Leave</button></div>
+ <div class="actions"><span id="status" class="mono"></span><button type="button" data-rate="${ratingId}" title="Rate this game" aria-label="Rate this game" aria-haspopup="dialog"><span aria-hidden="true">☆</span> <span>Rate</span></button><button data-do="sound" id="sound" aria-label="Toggle show sound"></button><button data-do="rules" id="rules">How to play</button><button id="leave" data-do="leave" hidden>Leave</button></div>
 </header>
 <main id="front">
  <section class="showcase" aria-labelledby="showname">

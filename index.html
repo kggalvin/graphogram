@@ -10,6 +10,8 @@
 <link rel="icon" href="./club.svg?v=faed8c22e8e0" type="image/svg+xml">
 <link rel="stylesheet" href="./club.css?v=faed8c22e8e0">
 <link rel="stylesheet" href="./stage.css?v=faed8c22e8e0">
+<link rel="stylesheet" href="./games/rate-button.css?v=1">
+<script type="module" src="./games/feedback.js?v=1"></script>
 </head>
 <body>
 <div id="waiting" hidden>
@@ -173,7 +175,7 @@
     <div id="game" hidden></div>
    </div>
   </section>
-  <div id="deskFoot"><a href="./games/">gamebrain</a><button data-do="rooms">Room options</button><button data-do="help">Help</button></div>
+  <div id="deskFoot"><a href="./games/">gamebrain</a><button type="button" data-rate="graph" title="Rate this game" aria-label="Rate this game" aria-haspopup="dialog"><span aria-hidden="true">☆</span> <span>Rate</span></button><button data-do="rooms">Room options</button><button data-do="help">Help</button></div>
   </div>
  </aside>
 </main>
