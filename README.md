@@ -4,7 +4,7 @@ A live video circle for up to eight people and AI performers. Drag a seat, turn 
 
 [Play solo with three agents](https://kggalvin.github.io/graphogram/?solo) · [Open the shared room](https://kggalvin.github.io/graphogram/) · [Host an invite-only room](https://kggalvin.github.io/graphogram/?private)
 
-[Little games](https://kggalvin.github.io/graphogram/games/) also links to Sherlock Hmmms, Morphazoid’s Witches Brew and [Shape Tag](https://kggalvin.github.io/sherlock-hums/wireframe.html?game=snap).
+[Little games](https://kggalvin.github.io/graphogram/games/) also links to Sherlock Hmmms, Morphazoid’s Witches Brew, [Cold Read](https://kggalvin.github.io/sherlock-hums/wireframe.html?game=film), [Sticky Fingers](https://kggalvin.github.io/sherlock-hums/sticky.html) and [Shape Tag](https://kggalvin.github.io/sherlock-hums/wireframe.html?game=snap).
 
 On phones, Across sits above the full Circle. Tap the caret by **Settings & chat** under the media controls to open or close the panel.
 

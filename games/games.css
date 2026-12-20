@@ -43,3 +43,4 @@ a:after{content:'';justify-self:end;width:clamp(32px,3.6vw,50px);aspect-ratio:1;
  a:after{width:20px}
  button{padding-left:0}
 }
+#film img{width:82%;height:auto;max-height:19svh;object-fit:cover;clip-path:polygon(1% 5%,55% 3%,55% 0,98% 2%,100% 96%,49% 99%,49% 95%,0 98%)}
