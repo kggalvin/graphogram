@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<title>Shape Tag · Little games</title>
+<link rel="icon" href="./shape-tag.svg">
+<link rel="stylesheet" href="./style.css">
+<script type="module" src="./app.js"></script>
+</head>
+<body>
+<main>
+<header>
+ <a href="../games/">← Little games</a>
+ <div class="row"><button data-do="rules" class="bare">Rules</button><button id="sound" aria-pressed="true" data-do="sound">Sound on</button><button id="leave" hidden data-do="leave">Leave</button></div>
+</header>
+<section id="home">
+ <h1><img src="./shape-tag.svg" alt="Shape Tag"></h1>
+ <p>One beat. One shape. 1–8 players.</p>
+ <div class="row"><button class="dark" data-do="demo">Play solo</button><button data-do="host">Host a game</button><button data-do="join">Join by code</button></div>
+ <small>Camera to play · Mic optional</small>
+</section>
+<section id="studio" hidden>
+ <div class="bar"><h2>Shape Tag</h2><div class="row"><span id="room"></span><button id="code" data-do="copy">Copy link</button></div></div>
+ <div id="game">
+  <section id="view">
+   <div id="tiles"></div>
+   <div class="row controls">
+    <button id="cam" data-do="cam">Camera off</button><button id="mic" data-do="mic">Mic off</button>
+    <button id="chat" data-do="chat">Chat</button>
+   </div>
+   <small id="info" role="status"></small>
+  </section>
+  <aside id="director"></aside>
+ </div>
+</section>
+<dialog id="sheet"><button id="close" data-do="close" aria-label="Close">×</button><section id="content"></section><p id="problem" role="alert"></p></dialog>
+<p id="toast" role="status" hidden></p>
+</main>
+</body>
+</html>
