@@ -4,13 +4,13 @@ A live video circle for up to eight people and AI performers. Drag a seat, turn 
 
 [Play solo with three agents](https://kggalvin.github.io/graphogram/?solo) · [Open the shared room](https://kggalvin.github.io/graphogram/) · [Host an invite-only room](https://kggalvin.github.io/graphogram/?private)
 
-[gamebrain](https://kggalvin.github.io/graphogram/games/) also links to Sherlock Hmmms, Morphazoid’s Witches Brew, [Cold Read](https://kggalvin.github.io/graphogram/games/cold-read.html), [Sticky Fingers](https://kggalvin.github.io/graphogram/games/sticky-fingers.html) and [Shape Tag](https://kggalvin.github.io/graphogram/shape-tag/).
+[gamebrain](https://kggalvin.github.io/gamebrain/playtest/) also links to Sherlock Hmmms, Morphazoid’s Witches Brew, [Cold Read](https://kggalvin.github.io/graphogram/games/cold-read.html), [Sticky Fingers](https://kggalvin.github.io/graphogram/games/sticky-fingers.html) and [Shape Tag](https://kggalvin.github.io/graphogram/shape-tag/).
 
 [Marionettes](https://kggalvin.github.io/graphogram/games/marionettes.html) and the individual stage shows have their own entry pages in `games/`. They share video and performance modules with the adjacent `sherlock-hums/` site. To preview the full menu, serve a parent directory containing both checkouts, named `graphogram/` and `sherlock-hums/`.
 
 ## Playtests
 
-[Playtests](https://kggalvin.github.io/graphogram/games/playtest.html) collects feedback from the 15 games and the 12 experiments inside The Wrong Body. **Rate** opens a five-star question and optional survey. For the external Witches Brew, return to its row to rate it.
+[Playtests](https://kggalvin.github.io/gamebrain/playtest/results.html) collects feedback from the 15 games and the 12 experiments inside outta body. **Rate** opens a five-star question and optional survey. For the external Witches Brew, return to its row to rate it.
 
 1. Select **Start playtest**, keep the dashboard tab open and share its temporary link with trusted testers. Use **Open games** to play in a second tab.
 2. Testers open the link, choose any game in that tab and use the game's own invitation or room code for multiplayer. **Send to host** sends one response directly via WebRTC. A receipt confirms storage in the host browser. If a connection fails, retry or download the answer for **Import answers**.

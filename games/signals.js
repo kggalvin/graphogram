@@ -7,7 +7,7 @@ export const games = {
   shape: entry('Shape Tag', 'Match a pose', 'Set a challenge', 'Move to the beat'),
   film: entry('Cold Read', 'Act out a scene', 'Follow timed cues', 'Dress for a role'),
   strings: entry('Sticky Fingers', 'Link fingertips', 'Play music with hands', 'Mirror a partner'),
-  assemblage: entry('The Wrong Body', 'Build a shared face', 'Trade roles', 'Improvise a scene'),
+  assemblage: entry('outta body', 'Build a shared face', 'Trade roles', 'Improvise a scene'),
   doll: entry('Marionettes', 'Pull puppet strings', 'Switch puppets', 'Mirror a partner'),
   trail: entry('The Queen Is Dead', 'Pass secret notes', 'Hear nearby players', 'Compare clues'),
   eye: entry('Over Your Shoulder', 'Mime a gift', 'Spot a lie', 'Team up with an AI'),
