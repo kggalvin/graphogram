@@ -4,7 +4,7 @@ A live video circle for up to eight people and AI performers. Drag a seat, turn 
 
 [Play solo with three agents](https://kggalvin.github.io/graphogram/?solo) · [Open the shared room](https://kggalvin.github.io/graphogram/) · [Host an invite-only room](https://kggalvin.github.io/graphogram/?private)
 
-[Little games](https://kggalvin.github.io/graphogram/games/) also links to Sherlock Hmmms, Morphazoid’s Witches Brew, [Cold Read](https://kggalvin.github.io/graphogram/games/cold-read.html), [Sticky Fingers](https://kggalvin.github.io/graphogram/games/sticky-fingers.html) and [Shape Tag](https://kggalvin.github.io/graphogram/shape-tag/).
+[gamebrain](https://kggalvin.github.io/graphogram/games/) also links to Sherlock Hmmms, Morphazoid’s Witches Brew, [Cold Read](https://kggalvin.github.io/graphogram/games/cold-read.html), [Sticky Fingers](https://kggalvin.github.io/graphogram/games/sticky-fingers.html) and [Shape Tag](https://kggalvin.github.io/graphogram/shape-tag/).
 
 [Marionettes](https://kggalvin.github.io/graphogram/games/marionettes.html) and the individual stage shows have their own entry pages in `games/`. They share video and performance modules with the adjacent `sherlock-hums/` site. To preview the full menu, serve a parent directory containing both checkouts, named `graphogram/` and `sherlock-hums/`.
 

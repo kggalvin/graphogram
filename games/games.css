@@ -1,49 +1,64 @@
 @font-face{font-family:DM;src:url(../fonts/dm-sans.woff2);font-weight:100 1000;font-display:swap}
 *{box-sizing:border-box}
-body{margin:0;background:#fff;color:#202020;font:16px/1.35 DM,Arial,sans-serif}
-main{width:min(1120px,90vw);margin:0 auto;padding:0 0 6vh}
-header,h1,button:not([hidden]){display:flex;align-items:center}
-header{height:clamp(94px,15svh,165px);justify-content:space-between;border-bottom:1.5px solid}
-h1,h2,p{margin:0}
-h1{font-weight:590;font-size:clamp(25px,3.2vw,40px);letter-spacing:-.06em;gap:.37em}
-h1 svg{width:1.08em}
-button{background:white;color:inherit;font:inherit;font-size:15px;font-weight:500;border:none;cursor:pointer;gap:9px;padding:13px 0 13px 15px}
-button svg{width:20px}
-button:hover{text-decoration:underline;text-underline-offset:4px}
-a{position:relative;display:grid;grid-template-columns:28% 1fr auto 6%;align-items:center;gap:2vw;color:inherit;text-decoration:none;min-height:clamp(179px,25.8svh,274px);border-bottom:1px solid #acacac}
-a:last-child{border-color:#202020}
-.picture{justify-self:center;width:100%;display:flex;align-items:center;justify-content:center}
-.picture img{width:100%;height:clamp(148px,22svh,248px);transition:transform .35s ease}
-h2{font-size:clamp(28px,4.2vw,57px);font-weight:480;line-height:1.08;letter-spacing:-.061em}
-p{font-size:clamp(15px,1.3vw,18px);color:#5b5b5b;letter-spacing:-.018em;margin-top:10px}
-a span{color:#535353;font-size:14px;text-align:right}
-a:after{content:'';justify-self:end;width:clamp(32px,3.6vw,50px);aspect-ratio:1;background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48' fill='none' stroke='%23202020' stroke-width='2.1'%3E%3Cpath d='M10 38 38 10M10 10h28v28'/%3E%3C/svg%3E");transition:transform .2s}
-:focus-visible{outline:2px solid;outline-offset:4px}
-@media(hover:hover) and (prefers-reduced-motion:no-preference){
- a:hover:after,a:focus-visible:after{transform:translate(3px,-4px)}
- a:hover img,a:focus-visible img{transform:scale(1.085) rotate(-4deg)}
- #hmm:hover img{transform:scale(1.085) rotate(5deg)}
-}
-@media(max-width:760px){
- main{width:92vw}
- a{grid-template-columns:31% 1fr 28px;grid-template-rows:1fr auto auto 1fr;gap:0 3.1vw;min-height:clamp(153px,24.7svh,218px)}
- a span{grid-area:3/2;align-self:start;text-align:left;font-size:12px;color:#686868;margin-top:7px}
- .picture{grid-area:1/1/5/2}
- .caption{grid-area:2/2/3/3;align-self:end}
- .picture img{height:auto;width:117%;max-height:165px}
- a:after{grid-area:1/3/5/4;width:27px}
- h2{font-size:clamp(20px,5.65vw,38px);letter-spacing:-.056em}
- p{margin-top:7px;font-size:clamp(13px,3.1vw,16px);max-width:24em}
- header{height:clamp(78px,13svh,100px)}
- button{font-size:13px;gap:6px}
- button svg{width:17px}
-}
-@media(max-width:380px){
- a{grid-template-columns:29% 1fr 20px}
- a:after{width:20px}
- button{padding-left:0}
-}
-
+[hidden]{display:none!important}
+:root{--ink:#171717;--rule:#d8d8d8;--muted:#606060}
+body{margin:0;background:#fff;color:var(--ink);font:16px/1.36 DM,Arial,sans-serif;letter-spacing:-.015em}
+main{width:min(1260px,92vw);margin:auto;padding-bottom:4vh}
+header,h1,button,.tools,.filter,.views,label{display:flex;align-items:center}
+header,.tools{justify-content:space-between}
+header{padding:clamp(22px,4vh,46px) 0;border-bottom:2px solid}
+h1{margin:0;font-size:clamp(34px,5.1vw,68px);font-weight:620;letter-spacing:-.085em;line-height:1;gap:.23em}
+h1 img{width:1.12em;height:auto}
+a,button,select{color:inherit}
+a{text-decoration:none}
+button,select{background:transparent;border:none;font:inherit;letter-spacing:inherit;cursor:pointer;padding:0}
+button{gap:8px;min-height:40px}
+button svg,label svg{width:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+button,select,.tools{font-weight:520}
+#surprise{font-size:16px}
+#surprise svg{width:23px;stroke:none}
+#surprise:hover,#expand:hover{text-decoration:underline;text-underline-offset:4px}
+.tools{padding:20px 0;font-size:14px}
+.filter{gap:17px}
+label,.views{border:1px solid #bbb;border-radius:7px}
+label{position:relative}
+label svg{position:absolute;pointer-events:none;left:12px}
+label svg:last-child{left:auto;right:9px}
+select{appearance:none;padding:0 34px 0 40px;height:38px}
+#count,#note{color:var(--muted);font-weight:400;font-size:14px}
+.views{gap:2px;padding:3px}
+.views button{padding:0 13px;min-height:32px;border-radius:4px}
+.views button:hover,label:hover{background:#f3f3f3}
+button[aria-pressed=true],button[aria-pressed=true]:hover{background:var(--ink);color:white}
+:focus-visible{outline:2px solid #165bf9;outline-offset:2px}
+table{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed;text-align:left}
+thead th{font-size:14px;font-weight:580;border-block:1px solid var(--ink);padding:10px 16px 10px 0}
+thead th:first-child{width:29%}
+thead th:nth-child(2){width:9%}
+thead th:nth-child(3){width:28%}
+thead th:nth-child(4){width:16%}
+tbody tr{position:relative}
+tbody th,tbody td{padding:14px 24px 14px 0;border-bottom:1px solid var(--rule)}
+.game th{font-size:clamp(19px,1.62vw,23px);font-weight:550;letter-spacing:-.047em;line-height:1.12}
+.game a{display:flex;gap:clamp(12px,1.45vw,21px);align-items:center}
+.picture{width:clamp(78px,7.5vw,104px);flex:none;display:grid;place-items:center}
+.game a::after{content:'';position:absolute;inset:0}
+.game a::before{content:'';position:absolute;right:0;top:50%;transform:translateY(-50%);width:25px;height:25px;background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23171717' stroke-width='1.6'%3E%3Cpath d='M5 19 19 5M5 5h14v14'/%3E%3C/svg%3E")}
+.game:hover,.game:focus-within{background:#f6f6f6}
+.players{font-variant-numeric:tabular-nums}
+.solo,.devices{font-size:15px;color:#464646}
+.devices{padding-right:36px}
+#expand{position:relative;gap:4px;color:var(--ink);text-align:left}
+#expand svg{flex:none}
+#expand[aria-expanded=true] svg{transform:rotate(180deg)}
+#experiments td{padding:0;background:#f6f6f6}
+ol{margin:0;padding:4px 20px 16px;list-style:none}
+li+li{border-top:1px solid var(--rule)}
+li a{display:grid;grid-template-columns:26% 1fr 18%;gap:20px;padding:13px 0;align-items:center}
+li b{font-weight:580;letter-spacing:-.035em}
+li a:hover b{text-decoration:underline}
+li small{font-size:14px;color:var(--muted)}
+#note{margin-top:20px}
 /* Each thumbnail picks up the inks and proportions of its stage. */
 .picture{aspect-ratio:1.65;overflow:hidden}
 .picture img{width:89%;height:89%;max-height:none;object-fit:contain}
@@ -63,7 +78,103 @@ a:after{content:'';justify-self:end;width:clamp(32px,3.6vw,50px);aspect-ratio:1;
 #patch .picture{background:#bcedd6}
 #radio .picture{background:#ffbf0b}
 #bots .picture{background:#f2c0f9}
-@media(max-width:760px){
- .picture{aspect-ratio:1/1.1}
- #hmm img,#eye img{width:100%}
+
+@media screen and (max-width:1080px){
+ body{font-size:15px}
+ tbody td,tbody th{padding-right:14px}
+ .solo,.devices{font-size:14px}
+ .devices{padding-right:28px}
+ .game a::before{width:20px}
+}
+@media screen and (max-width:920px){
+ table,tbody{display:block}
+ thead{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+ tbody{border-top:1px solid}
+ tbody th,tbody td{border:0;padding:0}
+ .game{padding:16px 0;display:grid;grid-template-columns:1fr auto;gap:5px 15px;align-items:center;border-bottom:1px solid var(--rule)}
+ .game th{font-size:clamp(19px,4.2vw,26px)}
+ .game a::before{top:29px}
+ .picture{width:80px}
+ .players{font-size:14px;padding-right:28px}
+ .players::after{content:' players'}
+ #brew .players::after{content:' player'}
+ .play,.solo,.devices{grid-column:1/-1}
+ .play{padding:4px 0}
+ .solo,.devices{display:flex;gap:8px;align-items:center}
+ .solo::before,.devices::before{color:var(--muted);font-size:13px;min-width:94px}
+ .solo::before{content:'Solo play'}
+ .devices::before{content:'Camera & mic'}
+ #expand{min-height:34px;margin:-6px 0}
+ #experiments,#experiments td{display:block}
+ li a{font-size:14px;grid-template-columns:1fr auto;gap:5px}
+ li a span{grid-area:2/1/3/-1}
+ li small{font-size:13px}
+}
+@media screen and (max-width:540px){
+ header{padding:22px 0}
+ #surprise{gap:6px;font-size:14px}
+ #surprise svg{width:18px}
+ .tools{padding:14px 0}
+ .filter{gap:9px}
+ .views span{display:none}
+ .views button{padding:0 10px}
+ #count{font-size:13px}
+ .game{grid-template-columns:1fr;gap:4px}
+ .game th{position:static;font-size:21px}
+ .game a{padding:0 25px 0 90px;min-height:27px}
+ .game a::before{top:40px}
+ .picture{position:absolute;left:0;top:16px}
+ .players{padding-left:90px;color:var(--muted);font-size:13px}
+ .play{padding:7px 0 5px}
+ ol{padding:0 12px 8px}
+}
+@media screen and (max-width:370px){
+ h1{font-size:29px}
+ .filter label svg:first-child{display:none}
+ select{padding-left:8px}
+ .views button{padding:0 7px}
+ .game a{padding-left:78px}
+ .picture{width:68px}
+ .players{padding-left:78px}
+ #surprise{font-size:13px}
+}
+
+/* The gallery uses the same links and filters as the comparison table. */
+@media screen{
+ [data-view=gallery] table,[data-view=gallery] tbody,[data-view=gallery] #experiments,[data-view=gallery] #experiments td{display:block}
+ [data-view=gallery] thead{display:none}
+ [data-view=gallery] tbody{border-top:1px solid}
+ [data-view=gallery] .game{display:grid;grid-template-columns:1fr;gap:0;border-bottom:1px solid var(--rule);padding:24px 0}
+ [data-view=gallery] .game th,[data-view=gallery] .game td{border:0}
+ [data-view=gallery] .game th{padding:0;font-size:clamp(27px,3.7vw,50px);grid-column:1/-1}
+ [data-view=gallery] .game a{display:flex;justify-content:space-between;padding:0;flex-direction:column;align-items:flex-start;gap:14px}
+ [data-view=gallery] .picture{position:static;width:100%}
+ [data-view=gallery] .game a::before{top:auto;bottom:24px;transform:none}
+ [data-view=gallery] .players{grid-column:1/-1;grid-row:3;padding:10px 0 0;color:var(--muted);font-size:14px}
+ [data-view=gallery] .players::after{content:' players'}
+ [data-view=gallery] #brew .players::after{content:' player'}
+ [data-view=gallery] .play{grid-column:1/-1;padding:10px 0 0}
+ [data-view=gallery] .devices,[data-view=gallery] .game:not(#assemblage) .solo,[data-view=gallery] #assemblage .solo::before{display:none}
+ [data-view=gallery] #assemblage .solo{grid-column:1/-1;padding:6px 0 0}
+ [data-view=gallery] #expand{font-size:15px;min-height:36px;margin:0}
+}
+@media screen and (min-width:761px){
+ [data-view=gallery] .game{display:block;padding:0 68px 0 32%;min-height:clamp(168px,20vw,282px);align-content:center}
+ [data-view=gallery] .game th,[data-view=gallery] .game td:not(.devices,.solo),[data-view=gallery] #assemblage .solo{display:block}
+ [data-view=gallery] .picture{width:29%;position:absolute;left:0;top:50%;transform:translateY(-50%)}
+ [data-view=gallery] .game a::before{top:50%;transform:translateY(-50%);width:42px;height:42px}
+ [data-view=gallery] .play{font-size:clamp(16px,1.4vw,19px);color:#474747}
+}
+@media print{
+ #surprise,.tools{display:none}
+ header{padding:10px 0}
+ h1{font-size:30px}
+ main{width:100%;padding:0}
+ .game,li{break-inside:avoid}
+ thead th,.game th,.game td,#note,li a,li small{font-size:12px;padding:7px 8px 7px 0}
+ thead th:first-child{width:22%}
+ thead th:nth-child(3){width:32%}
+ thead th:nth-child(4){width:17%}
+ #expand{min-height:0}
+ .picture,.game a::before,#expand svg{display:none}
 }

@@ -1,7 +1,7 @@
 // A common set of stage controls. Each entry owns its programme and room.
 document.body.insertAdjacentHTML('afterbegin',`<div id="wrap">
 <header>
- <a class="wordmark" href="../graphogram/games/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12H3l8-8m-8 8 8 8" stroke="currentColor" stroke-width="1.6" fill="none"/></svg>Little games</a>
+ <a class="wordmark" href="../graphogram/games/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12H3l8-8m-8 8 8 8" stroke="currentColor" stroke-width="1.6" fill="none"/></svg>gamebrain</a>
  <div class="actions"><span id="status" class="mono"></span><button data-do="sound" id="sound" aria-label="Toggle show sound"></button><button data-do="rules" id="rules">How to play</button><button id="leave" data-do="leave" hidden>Leave</button></div>
 </header>
 <main id="front">

@@ -3,92 +3,199 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="Little games for voices, hands and friends. Explore The Wrong Body, Graphogram, Sherlock Hmmms, Cold Read and Sticky Fingers.">
-<title>Little games</title>
-<link rel="icon" href="../club.svg">
-<link rel="stylesheet" href="./games.css?v=faed8c22">
+<meta name="description" content="Compare games for one to eight people on gamebrain. Choose a game by group size, solo mode, camera or microphone.">
+<title>gamebrain</title>
+<link rel="icon" href="./gamebrain.svg">
+<link rel="stylesheet" href="./games.css?v=8527cef7">
 </head>
 <body>
 <main>
 <header>
- <h1><svg viewBox="0 0 48 48" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.65"><path d="M4 13 24 2 44 13V35L24 46 4 35Z M4 13 24 24 44 13M24 24V46M4 35 24 2 44 35Z"/><circle cx="24" cy="24" r="8" fill="white"/><circle cx="24" cy="24" r="3" fill="currentColor"/></g></svg>Little games</h1>
+ <h1><img src="./gamebrain.svg" width="64" height="56" alt="">gamebrain</h1>
  <button id="surprise" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6h3c5 0 8 12 13 12h4l-3-3m3 3-3 3M2 18h3c1.9 0 3.4-1.6 5-3.7M14 9.5C15.4 7.6 17 6 19 6h3l-3-3m3 3-3 3"/></g></svg>Surprise me</button>
 </header>
-<nav aria-label="Games">
- <a href="../" id="graph">
-  <div class="picture"><img src="./graph.svg" alt=""></div>
-  <div class="caption"><h2>Graphogram</h2><p>Move around a circle. Connect two voices.</p></div>
-  <span>1–8 players</span>
- </a>
- <a href="../../sherlock-hums/wireframe.html" id="hmm">
-  <div class="picture"><img src="./hmm.svg?v=47b0ecb80a15" alt=""></div>
-  <div class="caption"><h2>Sherlock Hmmms</h2><p>Find the killer. Or get away with it.</p></div>
-  <span>1–8 players</span>
- </a>
- <a href="https://morphazoid.com/witch.html" id="brew">
-  <div class="picture"><img src="./brew.svg" alt=""></div>
-  <div class="caption"><h2>Witches Brew</h2><p>Conduct a choir of singing hands.</p></div>
-  <span>Morphazoid</span>
- </a>
- <a href="../shape-tag/" id="shape">
-  <div class="picture"><img src="../shape-tag/sprint.svg" alt=""></div>
-  <div class="caption"><h2>Shape Tag</h2><p>Strike a pose. Catch someone else’s.</p></div>
-  <span>1–8 players</span>
- </a>
- <a href="./cold-read.html" id="film">
-  <div class="picture"><img src="../../sherlock-hums/train.jpg" alt=""></div>
-  <div class="caption"><h2>Cold Read</h2><p>Make a scene without rehearsing.</p></div>
-  <span>1–8 players</span>
- </a>
- <a href="./sticky-fingers.html" id="strings">
-  <div class="picture"><img src="../../sherlock-hums/strings.svg" alt=""></div>
-  <div class="caption"><h2>Sticky Fingers</h2><p>Stretch five strings between two hands.</p></div>
-  <span>1–2 players</span>
- </a>
- <a href="../../sherlock-hums/lab/" id="assemblage">
-  <div class="picture"><img src="./assemblage.svg" alt=""></div>
-  <div class="caption"><h2>The Wrong Body</h2><p>Twelve experiments for distant bodies.</p></div>
-  <span>1–5 players</span>
- </a>
- <a href="./marionettes.html" id="doll">
-  <div class="picture"><img src="./doll.svg" alt=""></div>
-  <div class="caption"><h2>Marionettes</h2><p>Four hands. Twenty strings. Take a bow.</p></div>
-  <span>1–2 players</span>
- </a>
- <a href="../../sherlock-hums/wireframe.html?game=ants" id="trail">
-  <div class="picture"><img src="./trail.svg" alt=""></div>
-  <div class="caption"><h2>The Queen Is Dead</h2><p>Trade secrets on the ant trail.</p></div>
-  <span>1–8 players</span>
- </a>
- <a href="./over-your-shoulder.html" id="eye">
-  <div class="picture"><img src="../../sherlock-hums/identity-eye.svg" alt=""></div>
-  <div class="caption"><h2>Over Your Shoulder</h2><p>Mime a gift. Catch your accomplice lying.</p></div>
-  <span>1–8 players</span>
- </a>
- <a href="./borrowed-voices.html" id="patch">
-  <div class="picture"><img src="../../sherlock-hums/identity-patch.svg" alt=""></div>
-  <div class="caption"><h2>Borrowed Voices</h2><p>Trade the controls of a live voice mixer.</p></div>
-  <span>1–8 players</span>
- </a>
- <a href="./pirate-choir.html" id="radio">
-  <div class="picture"><img src="../../sherlock-hums/identity-radio.svg" alt=""></div>
-  <div class="caption"><h2>Pirate Choir</h2><p>Conduct a tune. Steal the baton.</p></div>
-  <span>1–8 players</span>
- </a>
- <a href="./chatbots.html" id="bots">
-  <div class="picture"><img src="../../sherlock-hums/identity-bots.svg" alt=""></div>
-  <div class="caption"><h2>Just Between Us Chatbots</h2><p>Stage a six-act takeover with friends.</p></div>
-  <span>1–8 players</span>
- </a>
-</nav>
+<div class="tools" hidden>
+ <div class="filter">
+  <label>
+   <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2 20v-1a7 6 0 0 1 14 0v1M15.5 5a3.5 3.5 0 0 1 0 6.5M18 14q4 1.5 4 6"/></svg>
+   <select id="size" aria-label="Group size">
+    <option value="0">Any group size</option>
+    <option value="1">Solo</option>
+    <option value="2">2 players</option>
+    <option value="3">3 players</option>
+    <option value="4">4 players</option>
+    <option value="5">5 players</option>
+    <option value="6">6 players</option>
+    <option value="7">7 players</option>
+    <option value="8">8 players</option>
+   </select>
+   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+  </label>
+  <span role="status" id="count"></span>
+ </div>
+ <div class="views" role="group" aria-label="View">
+  <button data-view="table" aria-pressed="true" aria-label="Table" title="Table">
+   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v14H3zM3 12h18M10 5v14"/></svg><span>Table</span>
+  </button>
+  <button data-view="gallery" aria-pressed="false" aria-label="Gallery" title="Gallery">
+   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg><span>Gallery</span>
+  </button>
+ </div>
+</div>
+<table aria-label="Games" aria-describedby="note">
+ <thead>
+  <tr><th scope="col">Game</th><th scope="col">Players</th><th scope="col">How to play</th><th scope="col">Solo play</th><th scope="col">Camera &amp; mic</th></tr>
+ </thead>
+ <tbody>
+  <tr class="game" id="graph" data-max="8">
+   <th scope="row"><a href="../"><span class="picture"><img src="./graph.svg" alt=""></span>Graphogram</a></th>
+   <td class="players">1–8</td>
+   <td class="play">Move around a circle and connect voices across the table.</td>
+   <td class="solo">Three agents</td>
+   <td class="devices">Mic for voice links</td>
+  </tr>
+  <tr class="game" id="hmm" data-max="8">
+   <th scope="row"><a href="../../sherlock-hums/wireframe.html"><span class="picture"><img src="./hmm.svg?v=47b0ecb80a15" alt=""></span>Sherlock Hmmms</a></th>
+   <td class="players">1–8</td>
+   <td class="play">Compare alibis, spot the lie and vote on the killer.</td>
+   <td class="solo">AI suspects</td>
+   <td class="devices">Both optional</td>
+  </tr>
+  <tr class="game" id="brew" data-max="1">
+   <th scope="row"><a href="https://morphazoid.com/witch.html"><span class="picture"><img src="./brew.svg" alt=""></span>Witches Brew</a></th>
+   <td class="players">1</td>
+   <td class="play">Stir a cauldron to shape the witch’s singing voice.</td>
+   <td class="solo">Solo instrument</td>
+   <td class="devices">Neither used</td>
+  </tr>
+  <tr class="game" id="shape" data-max="8">
+   <th scope="row"><a href="../shape-tag/"><span class="picture"><img src="../shape-tag/sprint.svg" alt=""></span>Shape Tag</a></th>
+   <td class="players">1–8</td>
+   <td class="play">Match an outline on the beat or challenge friends with your pose.</td>
+   <td class="solo">Beat your score or tag a stand-in</td>
+   <td class="devices">Camera to score</td>
+  </tr>
+  <tr class="game" id="film" data-max="8">
+   <th scope="row"><a href="./cold-read.html"><span class="picture"><img src="../../sherlock-hums/train.jpg" alt=""></span>Cold Read</a></th>
+   <td class="players">1–8</td>
+   <td class="play">Pick a scene and read your lines as the cues appear.</td>
+   <td class="solo">AI scene partners</td>
+   <td class="devices">Mic for live lines</td>
+  </tr>
+  <tr class="game" id="strings" data-max="2">
+   <th scope="row"><a href="./sticky-fingers.html"><span class="picture"><img src="../../sherlock-hums/strings.svg" alt=""></span>Sticky Fingers</a></th>
+   <td class="players">1–2</td>
+   <td class="play">Stretch musical strings between fingertips. Change which fingers connect.</td>
+   <td class="solo">Mirror hands</td>
+   <td class="devices">Camera or drag</td>
+  </tr>
+  <tr class="game" id="assemblage" data-max="5">
+   <th scope="row"><a href="../../sherlock-hums/lab/"><span class="picture"><img src="./assemblage.svg" alt=""></span>The Wrong Body</a></th>
+   <td class="players">1–5</td>
+   <td class="play">Build a shared face, steal a pearl or practice improv.</td>
+   <td class="solo"><button id="expand" aria-controls="experiments" aria-expanded="false" hidden>12 experiments<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><noscript>12 experiments</noscript></td>
+   <td class="devices">Camera or manual controls</td>
+  </tr>
+  <tr id="experiments">
+   <td colspan="5">
+    <ol aria-label="Experiments in The Wrong Body">
+     <li><a href="../../sherlock-hums/lab/#specimen"><b>Exquisite Assembly</b> <span>Print five features, then drag the face and cue its expressions.</span> <small>Face or buttons</small></a></li>
+     <li><a href="../../sherlock-hums/lab/#twins"><b>Countermouth</b> <span>Open your mouth as your partner closes theirs to pass a note.</span> <small>Face or button</small></a></li>
+     <li><a href="../../sherlock-hums/lab/#shutter"><b>Blink Heist</b> <span>Steal the pearl while the witness blinks.</span> <small>Face or buttons</small></a></li>
+     <li><a href="../../sherlock-hums/lab/#past"><b>The Third Yesterday</b> <span>Hide three marks and find them again in order.</span> <small>Hand or drag</small></a></li>
+     <li><a href="../../sherlock-hums/lab/#knots"><b>Borrowed Limbs</b> <span>Move the named joint onto a target before passing the turn.</span> <small>Body or drag</small></a></li>
+     <li><a href="../../sherlock-hums/lab/#worm"><b>Through the Fold</b> <span>Catch a seed as it comes out of a wormhole.</span> <small>Hand or drag</small></a></li>
+     <li><a href="../../sherlock-hums/lab/#slit"><b>Two Slits</b> <span>Choose light or dark in secret to match or oppose the lead.</span> <small>Face or buttons</small></a></li>
+     <li><a href="../../sherlock-hums/lab/#echo"><b>Missing Beat</b> <span>Pinch or tap to put a missing beat back into the rhythm.</span> <small>Hand or button</small></a></li>
+     <li><a href="../../sherlock-hums/lab/#forgery"><b>The Forgery</b> <span>Remember the five portraits and spot the one that changes.</span> <small>Face or buttons</small></a></li>
+     <li><a href="../../sherlock-hums/lab/#spirit"><b>Automatic Writing</b> <span>Take turns tracing a knot with one shared pen.</span> <small>Hand or drag</small></a></li>
+     <li><a href="../../sherlock-hums/lab/#carbon"><b>Double Exposure</b> <span>Line up layered portraits by balancing noses on a cross.</span> <small>Face or drag</small></a></li>
+     <li><a href="../../sherlock-hums/lab/#class"><b>The Understudy</b> <span>Rehearse an improv exercise with a scene partner or an understudy.</span> <small>Speech or text</small></a></li>
+    </ol>
+   </td>
+  </tr>
+  <tr class="game" id="doll" data-max="2">
+   <th scope="row"><a href="./marionettes.html"><span class="picture"><img src="./doll.svg" alt=""></span>Marionettes</a></th>
+   <td class="players">1–2</td>
+   <td class="play">Pull five strings per hand to move a cast of 14 puppets.</td>
+   <td class="solo">Mirror puppets</td>
+   <td class="devices">Camera or drag</td>
+  </tr>
+  <tr class="game" id="trail" data-max="8">
+   <th scope="row"><a href="../../sherlock-hums/wireframe.html?game=ants"><span class="picture"><img src="./trail.svg" alt=""></span>The Queen Is Dead</a></th>
+   <td class="players">1–8</td>
+   <td class="play">Pass private notes on the ant trail and find the poisoner.</td>
+   <td class="solo">AI colony</td>
+   <td class="devices">Mic for nearby voices</td>
+  </tr>
+  <tr class="game" id="eye" data-max="8">
+   <th scope="row"><a href="./over-your-shoulder.html"><span class="picture"><img src="../../sherlock-hums/identity-eye.svg" alt=""></span>Over Your Shoulder</a></th>
+   <td class="players">1–8</td>
+   <td class="play">Mime a secret gift. Decide if your shoulder agent is lying.</td>
+   <td class="solo">AI mime partner</td>
+   <td class="devices">Camera for mime</td>
+  </tr>
+  <tr class="game" id="patch" data-max="8">
+   <th scope="row"><a href="./borrowed-voices.html"><span class="picture"><img src="../../sherlock-hums/identity-patch.svg" alt=""></span>Borrowed Voices</a></th>
+   <td class="players">1–8</td>
+   <td class="play">Trade the mixer and put effects on each other’s voices.</td>
+   <td class="solo">AI mixer and test tone</td>
+   <td class="devices">Mic for live effects</td>
+  </tr>
+  <tr class="game" id="radio" data-max="8">
+   <th scope="row"><a href="./pirate-choir.html"><span class="picture"><img src="../../sherlock-hums/identity-radio.svg" alt=""></span>Pirate Choir</a></th>
+   <td class="players">1–8</td>
+   <td class="play">Conduct four notes, echo the melody or steal the baton.</td>
+   <td class="solo">AI duet</td>
+   <td class="devices">Both optional</td>
+  </tr>
+  <tr class="game" id="bots" data-max="8">
+   <th scope="row"><a href="./chatbots.html"><span class="picture"><img src="../../sherlock-hums/identity-bots.svg" alt=""></span>Just Between Us Chatbots</a></th>
+   <td class="players">1–8</td>
+   <td class="play">Improvise six acts, from a news broadcast to a revolt.</td>
+   <td class="solo">AI cast</td>
+   <td class="devices">Both optional</td>
+  </tr>
+ </tbody>
+</table>
+<p id="note">Player counts include stand-ins. All games work solo. Mics are optional. Only Shape Tag needs a camera to score.</p>
 </main>
 <script>
-const button=document.getElementById('surprise')
-button.hidden=false
-button.onclick=()=>{
- const links=document.querySelectorAll('nav a')
- links[Math.floor(Math.random()*links.length)].click()
+const games = [...document.querySelectorAll('tr.game')]
+const size = document.querySelector('#size')
+const views = document.querySelectorAll('.views button')
+const shuffle = document.querySelector('#surprise')
+const expand = document.querySelector('#expand')
+const experiments = document.querySelector('#experiments')
+
+function showExperiments(open) {
+  expand.setAttribute('aria-expanded', String(open))
+  experiments.hidden = !open
 }
+
+function filterGames() {
+  const party = Number(size.value)
+  for (const game of games) game.hidden = Number(game.dataset.max) < party
+  if (document.querySelector('#assemblage').hidden) showExperiments(false)
+  document.querySelector('#count').textContent = games.filter(game => !game.hidden).length + ' games'
+}
+
+for (const button of views) {
+  button.onclick = () => {
+    document.body.dataset.view = button.dataset.view
+    for (const view of views) view.setAttribute('aria-pressed', String(view === button))
+  }
+}
+expand.onclick = () => showExperiments(experiments.hidden)
+shuffle.onclick = () => {
+  const choices = games.filter(game => !game.hidden)
+  choices[Math.floor(Math.random() * choices.length)].querySelector('a').click()
+}
+size.onchange = filterGames
+window.addEventListener('pageshow', filterGames)
+showExperiments(false)
+filterGames()
+document.querySelector('.tools').hidden = shuffle.hidden = expand.hidden = false
 </script>
 </body>
 </html>

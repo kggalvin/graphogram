@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 56">
+ <g fill="#fff" stroke="#171717" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.2">
+  <g id="half">
+   <path d="M32 12a8.5 8.5 0 0 0-16-4 10 10 0 0 0-9 14 11.2 11.2 0 0 0 1 18 10 10 0 0 0 12.5 8A7.4 7.4 0 0 0 32 42Z"/>
+   <path d="M16 8q-1.8 7 5.5 7.5M7 22q1.8-1.6 4-1.6M8 40q2-4 6.5-3M32 22q-4 0-5.5 3M32 42q-2-6-8-4"/>
+  </g>
+  <use href="#half" transform="translate(64 0) scale(-1 1)"/>
+  <path d="M11.5 28.5h10m-5-5v10"/>
+ </g>
+ <g fill="#171717"><circle cx="43" cy="31" r="2.7"/><circle cx="51" cy="26" r="2.7"/></g>
+</svg>
