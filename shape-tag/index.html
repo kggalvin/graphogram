@@ -4,10 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#1636ee">
 <title>Shape Tag · Little games</title>
 <link rel="icon" href="./shape-tag.svg">
-<link rel="stylesheet" href="./style.css">
-<script type="module" src="./app.js"></script>
+<link rel="stylesheet" href="./style.css?v=faed8c22e8e0">
+<script type="module" src="./app.js?v=faed8c22e8e0"></script>
 </head>
 <body>
 <main>
@@ -16,10 +17,15 @@
  <div class="row"><button data-do="rules" class="bare">Rules</button><button id="sound" aria-pressed="true" data-do="sound">Sound on</button><button id="leave" hidden data-do="leave">Leave</button></div>
 </header>
 <section id="home">
- <h1><img src="./shape-tag.svg" alt="Shape Tag"></h1>
- <p>One beat. One shape. 1–8 players.</p>
+ <div class="poster">
+  <div>
+   <h1><span>Shape</span> <span>Tag</span></h1>
+   <p>Match the shape on the beat.</p>
+  </div>
+  <img src="./sprint.svg" alt="" width="700" height="512">
+ </div>
  <div class="row"><button class="dark" data-do="demo">Play solo</button><button data-do="host">Host a game</button><button data-do="join">Join by code</button></div>
- <small>Camera to play · Mic optional</small>
+ <small><span>1–8 players</span> Camera to play · Mic optional</small>
 </section>
 <section id="studio" hidden>
  <div class="bar"><h2>Shape Tag</h2><div class="row"><span id="room"></span><button id="code" data-do="copy">Copy link</button></div></div>
@@ -28,6 +34,10 @@
    <div id="tiles"></div>
    <div class="row controls">
     <button id="cam" data-do="cam">Camera off</button><button id="mic" data-do="mic">Mic off</button>
+    <select id="cameraColor" aria-label="Camera video on this screen">
+     <option value="color">Color</option>
+     <option value="mono">B&amp;W</option>
+    </select>
     <button id="chat" data-do="chat">Chat</button>
    </div>
    <small id="info" role="status"></small>

@@ -71,3 +71,22 @@
 .hcMeter::before{left:0}
 .hcMeter::after{right:0;height:calc(18% + 66% * var(--level))}
 .hcLabel[data-level]:not([data-level="0"]){box-shadow:0 0 0 2px var(--ink)}
+
+/* Seat bearing follows the same interpolated angle as the portraits. */
+.hcDial{
+ position:absolute;z-index:1;inset:13px auto auto 14px;display:flex;align-items:center;gap:8px;
+ font:13px Plex,monospace;pointer-events:none;background:#ffffffde;padding:3px 5px
+}
+.hcDial::before{
+ content:'';width:26px;height:26px;box-sizing:border-box;border:1px solid;border-radius:50%;
+ transform:rotate(var(--turn));background:
+ radial-gradient(circle at 50% 4px,var(--marker) 3px,transparent 3.5px),
+ linear-gradient(currentColor,currentColor) center 45% / 1px 8px no-repeat,
+ radial-gradient(circle,currentColor 1.5px,transparent 2px)
+}
+.hcBearing{font-family:Plex,monospace}
+@container(max-width:580px){
+ .hcDial{inset:6px auto auto 6px;font-size:11px;gap:4px;padding:2px}
+ .hcDial::before{width:21px;height:21px}
+}
+@container(max-width:300px){.hcDial{display:none}}

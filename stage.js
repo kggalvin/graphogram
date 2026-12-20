@@ -47,6 +47,8 @@ export class Stage {
    })
    this.scene=make('div','hcScene',root)
    this.top=make('canvas','hcField',this.scene)
+   this.dial=make('span','hcDial',root)
+   this.dial.title='Your seat angle'
    this.wall=make('div','hcScene hcRoom',panorama)
    this.grid=make('canvas','hcMesh',this.wall)
    this.grid.setAttribute('aria-hidden','true')
@@ -316,6 +318,12 @@ export class Stage {
    })
    if(moving&&!this.frame)this.frame=requestAnimationFrame(()=>{this.frame=null;this.arrange()})
    const view=this.slots.get(this.s.me).bearing
+   const degrees=wrap(Math.round(view))
+   if(this.dial.textContent!==degrees+'°'){
+     this.dial.textContent=degrees+'°'
+     this.dial.style.setProperty('--turn',degrees+'deg')
+   }
+   this.dial.style.setProperty('--marker','var(--seat'+this.self.number+')')
    const anchors=new Map()
    const layout=circleLayout(m,players.length,this.s.avatarScale)
    const {radius,width,baseRadius}=layout

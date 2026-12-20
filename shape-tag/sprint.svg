@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 512" fill="none">
+ <defs>
+  <!-- A long jumper held at full extension. The displaced contours share the same plate. -->
+  <path id="jump" d="M389 106
+    C382 91 390 73 405 64Q425 49 446 61C458 66 462 76 462 87L459 94
+    Q466 100 462 103L454 107 453 117 447 117 443 122Q439 131 431 128L419 124
+    L409 142Q415 143 423 151L452 171Q457 174 462 169L489 144 511 129 522 112
+    538 105Q544 105 541 109L531 115 539 114 555 106Q562 106 557 111L543 121
+    553 115Q559 114 557 118L543 128 528 134 520 138
+    C502 168 480 190 462 204L454 207Q442 208 433 202L393 185
+    Q359 212 350 232L383 219Q408 208 434 207Q450 204 460 214
+    C482 232 501 255 516 278L534 298 548 308 569 301 585 287Q595 279 599 286
+    Q601 293 595 301L588 311 571 327 558 334 547 347Q541 352 534 347L526 337
+    529 328 515 313Q478 298 453 270L433 253
+    Q397 274 355 295L322 309 311 302 301 316
+    Q267 344 221 364Q209 370 198 368L170 367
+    Q137 371 115 367L86 367 74 379 62 402Q55 415 48 410
+    L46 404 51 385 59 369 60 344Q61 338 68 338L81 340 87 346
+    Q118 344 146 333L196 329Q226 292 262 265
+    Q259 251 272 232L288 220 307 195 325 163
+    Q296 167 267 163L253 159 211 200 192 217 187 230 170 243
+    Q163 246 166 240L170 234 156 240Q151 240 154 235L168 222
+    155 230Q149 230 153 225L166 215 188 204
+    Q213 163 231 142L244 127Q251 122 263 124L298 129
+    Q323 125 353 131Q371 123 379 120Z"/>
+  <clipPath id="plate"><use href="#jump"/></clipPath>
+  <pattern id="print" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(28)">
+   <circle cx="2" cy="2" r="1.15" fill="#173af3"/>
+  </pattern>
+  <pattern id="splits" width="16" height="10" patternUnits="userSpaceOnUse">
+   <path stroke="#fff" d="M8 0V7"/>
+  </pattern>
+ </defs>
+ <g transform="translate(73 4)" stroke-linejoin="round">
+  <g fill="#1636ee" stroke="white">
+   <use href="#jump" transform="translate(-127 29)" stroke-opacity=".36"/>
+   <use href="#jump" transform="translate(-105 24)" stroke-opacity=".55"/>
+   <use href="#jump" transform="translate(-83 19)" stroke-opacity=".68"/>
+   <use href="#jump" transform="translate(-61 14)" stroke-width="1.4"/>
+   <use href="#jump" transform="translate(-39 9)" stroke-width="2"/>
+   <use href="#jump" transform="translate(-17 4)" fill="white"/>
+  </g>
+  <use href="#jump" fill="#d5ff27" stroke="#1636ee" stroke-width="2.5"/>
+  <g clip-path="url(#plate)" fill="url(#print)">
+   <path d="M460 86Q444 74 419 102L439 120 416 115 386 148Q343 138 324 180L383 142 399 158 324 223 381 209 419 191 476 219 370 318 214 380 68 390 66 350 81 355 202 345 242 333 283 288 325 290 361 269 434 241 478 269 546 320 564 308 631 311 586 369 499 336 239 425H-2V225L289 205 332 153 255 145 185 214 227 96 319 123 380 107 376 50 454 39Z"/>
+  </g>
+  <g fill="none" stroke="#d5ff27" stroke-width="2">
+   <path d="M84 63H32v52M32 366v52h52M560 63h52v52m0 251v52h-52"/>
+   <path d="M22 240h20m560 0h20M322 53v20m0 335v20"/>
+  </g>
+  <path stroke="#fff" stroke-dasharray="3 6" stroke-opacity=".65" d="M32 118V364M86 63H555M86 418H555M612 118V364"/>
+  <g stroke="#fff" stroke-linecap="square">
+   <path d="M-67 143H22M-37 149H88M-14 292H63M-20 312H105M570 189H601M525 369H597M489 378H582"/>
+   <path d="M-38 171H150M-22 181H76M-48 266H92M65 308H145M470 401H545" stroke-width="2"/>
+  </g>
+  <path fill="url(#splits)" d="M24 450h596v10H24z"/>
+  <g font-family="monospace" font-size="18" font-weight="bold" fill="white" text-anchor="middle">
+   <text x="32" y="488">3</text><text x="224" y="488">2</text><text x="416" y="488">1</text><text x="602" y="488" fill="#d5ff27">SNAP</text>
+  </g>
+ </g>
+</svg>

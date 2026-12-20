@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<base href="../../sherlock-hums/">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+
+<title>Sticky Fingers · Little games</title>
+<link rel="icon" href="./strings.svg">
+<link rel="stylesheet" href="./sticky.css?v=307e5605548a">
+<script type="module" src="./sticky.js?v=307e5605548a"></script>
+</head>
+<body>
+<main>
+<header>
+<a href="../graphogram/games/">← Little games</a>
+<div id="room">
+<button id="host">Invite</button><button id="join">Join</button>
+<button hidden id="copy" title="Copy invitation link"></button><button hidden id="leave">Leave</button>
+</div>
+</header>
+<section class="headline">
+<h1>Sticky Fingers</h1>
+<p id="status" role="status">Solo · Mirror partner</p>
+</section>
+<div id="stage" tabindex="0" aria-label="Up to four hands. Drag a paper hand or use keys 1 to 5 to pluck.">
+<div class="plate" id="left"><video playsinline autoplay muted></video><canvas width="640" height="640"></canvas></div>
+<div class="plate" id="right"><video playsinline autoplay muted></video><canvas width="640" height="640"></canvas></div>
+<canvas id="wires"></canvas>
+</div>
+<div class="seats">
+ <div><span id="name-left">You</span> <button id="extra-left">+ Hand</button></div>
+ <div><span id="name-right">Mirror</span> <button id="extra-right">+ Hand</button></div>
+</div>
+<div class="transport">
+<div id="controls">
+<button id="camera" aria-pressed="false">Camera off</button>
+<button id="color" aria-label="Camera color" aria-pressed="true">Color</button>
+<button id="mic" aria-pressed="false">Mic off</button>
+<button id="sound" aria-pressed="false">Sound off</button>
+</div>
+<label>Mask<select id="mask" aria-label="Camera mask">
+<option value="person">Person + hands</option><option value="hands">Hands only</option>
+</select></label>
+<label>Strings<select id="voice" aria-label="Instrument">
+<option value="glass">Glass</option><option value="reed">Reed</option><option value="wire">Wire</option>
+</select></label>
+</div>
+<div class="routing" role="group" aria-label="Finger connections">
+ <button data-rule="pairs" aria-pressed="true">Pairs</button>
+ <button data-rule="split" aria-pressed="false">Split</button>
+ <button data-rule="reverse" aria-pressed="false">Reverse</button>
+ <button data-rule="custom" aria-pressed="false">Custom</button>
+ <button id="swap" hidden aria-pressed="false">Swap</button>
+</div>
+<p id="ruleHint" aria-live="polite"></p>
+<div class="notes" aria-label="Pluck a string"></div>
+<div id="patch" hidden></div>
+<p id="hint">Drag a fingertip or turn on your camera. Stretch for pitch. Flick to pluck.</p>
+<details><summary>How to play</summary>
+<p>Invite a friend and keep this tab open. Share the link or three letters, then admit them. Each person controls their own camera and mic. Masking runs on your device before video is shared. Choose Person + hands or Hands only. The cutout can include nearby details. Up to ten fingertips per camera travel with the call.</p>
+<p>Raise one or two hands each. The left player gets hands 1 and 2, the right gets 3 and 4. With cameras off, tap + Hand to try a second paper hand. Drag a fingertip or press keys 1–5 to pluck a color.</p>
+<p>Either player can change the connections. Swap trades partners. In Custom, choose a pair for each finger or turn that color off. A missing hand silences its connection. The mask, sound and instrument are yours to choose.</p>
+</details>
+<dialog id="dialog">
+<form id="joinForm">
+<label>Room code<input id="code" maxlength="3" pattern="[a-zA-Z]{3}" required placeholder="ABC" autocomplete="off" autocorrect="off"></label>
+<button type="submit">Join</button>
+</form>
+<div hidden id="request"><p>Someone wants to play. Admit them to your camera and mic if enabled?</p><button id="accept">Admit</button></div>
+<button id="cancel">Cancel</button>
+</dialog>
+</main>
+</body>
+</html>

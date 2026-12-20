@@ -158,6 +158,8 @@ export class ShapeRound{
    put(call,s.paused?'Paused':ended?'Finish':missed?'No pose':!active?'Warm up':time<0?'Ready':n<3?String(3-n):n===3?'Snap!':'Hold')
    put(goal,ended?'':!tag?me==null?'':rush&&!t.hands?poses[me].name:(t.hands?gestures:targets)[me]:
      setting?leader===s.me?'Make a pose':name+' poses':!copy?'Skip':leader===s.me?'Your pose':'Match '+name)
+   const step=active&&!s.paused&&n>=0?Math.min(n+1,4):0
+   if(this.strip.dataset.step!==String(step))this.strip.dataset.step=step
    this.strip.classList.toggle('click',freeze&&n===3)
    if(active&&!s.paused){
      const next=Math.ceil((time-42)/beat),index=next%6

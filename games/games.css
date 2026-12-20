@@ -43,4 +43,27 @@ a:after{content:'';justify-self:end;width:clamp(32px,3.6vw,50px);aspect-ratio:1;
  a:after{width:20px}
  button{padding-left:0}
 }
-#film img{width:82%;height:auto;max-height:19svh;object-fit:cover;clip-path:polygon(1% 5%,55% 3%,55% 0,98% 2%,100% 96%,49% 99%,49% 95%,0 98%)}
+
+/* Each thumbnail picks up the inks and proportions of its stage. */
+.picture{aspect-ratio:1.65;overflow:hidden}
+.picture img{width:89%;height:89%;max-height:none;object-fit:contain}
+#graph .picture{background:radial-gradient(circle at 32% 37%,#ffaaae 0 19%,transparent 20%),radial-gradient(circle at 58% 58%,#7ed4ff 0 30%,transparent 31%),#f2f2f3}
+#graph img{mix-blend-mode:multiply}
+#brew .picture{background:#9cfd7e}
+#shape .picture{background:#163dea}
+#film .picture{background:linear-gradient(113deg,#ea3421 0 62%,#00b9c6 62%)}
+#film img{width:100%;height:100%;object-fit:cover;mix-blend-mode:multiply}
+#strings .picture{background:repeating-radial-gradient(ellipse,#2c1167 2px 9px,#3d168c 10px 12px)}
+#strings img{filter:invert(1) sepia(1) saturate(10) hue-rotate(20deg)}
+#doll .picture{background:linear-gradient(115deg,#ffe740 0 55%,#ff3763 55%)}
+#doll img{filter:drop-shadow(5px 4px #2831c6)}
+#assemblage .picture{background:repeating-conic-gradient(from 50deg at 50% 50%,#ff459e 0 7deg,#17121a 7deg 10deg)}
+#trail .picture{background:#d9bd8d} #trail img{mix-blend-mode:multiply}
+#eye .picture{background:#260811}
+#patch .picture{background:#bcedd6}
+#radio .picture{background:#ffbf0b}
+#bots .picture{background:#f2c0f9}
+@media(max-width:760px){
+ .picture{aspect-ratio:1/1.1}
+ #hmm img,#eye img{width:100%}
+}

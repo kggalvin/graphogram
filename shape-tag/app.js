@@ -2,10 +2,19 @@ import {call,disconnect} from './transport.js'
 import {Mesh} from './mesh.js'
 import {StageCameras,portraitFeed} from './stage-camera.js'
 import {handFeed} from './hands.js'
-import {ShapeRound} from './shape-player.js'
+import {ShapeRound} from './shape-player.js?v=faed8c22e8e0'
 
 const $=id=>document.getElementById(id),screens=new Map()
 const sheet=$('sheet'),grid=$('tiles')
+// A local display filter. Scores, masks, and outgoing streams stay untouched.
+const cameraColor=$('cameraColor'),colorKey='shape-tag.cameraColor.v1'
+const setColor=()=>grid.classList.toggle('monochrome',cameraColor.value==='mono')
+try{if(localStorage.getItem(colorKey)==='mono')cameraColor.value='mono'}catch{}
+setColor()
+cameraColor.onchange=()=>{
+ setColor()
+ try{localStorage.setItem(colorKey,cameraColor.value)}catch{}
+}
 const esc=str=>String(str).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
 const btn=(name,action,value='',cls='')=>'<button class="'+cls+'" data-do="'+action+'" data-val="'+value+'">'+name+'</button>'
 let state,identity,cameras,mesh,round,audio,sound=true,timer,queue=Promise.resolve(),cursor=0,connecting=false,notice,seen=''
@@ -144,6 +153,7 @@ function render({state:s,messages},rtt){
  $('studio').dataset.scene=s.phase
  $('room').textContent=s.demo?'Solo':s.code
  $('code').hidden=$('chat').hidden=s.demo
+ cameraColor.hidden=!!s.show.hands
  grid.dataset.count=s.players.length
  for(const [id,a] of screens)if(!s.players.some(p=>p.id===id)){
    cameras.remove(id);a.film.srcObject=null;a.el.remove();screens.delete(id)

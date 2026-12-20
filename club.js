@@ -1,6 +1,6 @@
 import {CuePlayer} from './cues.js?v=ef295b7c6dfe'
 import {Room,audience} from './room.js?v=ef295b7c6dfe'
-import {Stage,symbol,symbols,symbolAt,canSeePanel,turnStep} from './stage.js?v=0c571e3f0fe6'
+import {Stage,symbol,symbols,symbolAt,canSeePanel,turnStep} from './stage.js?v=faed8c22e8e0'
 import {ClubVoice} from './club-voice.js?v=995bac9b348a'
 import {SpeechInput} from './speech-input.js?v=995bac9b348a'
 import {Conversation} from './conversation.js?v=995bac9b348a'
@@ -10,6 +10,9 @@ const $=id=>document.getElementById(id)
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c])
 const markup=(el,value)=>{if(el._markup!==value){el.innerHTML=value;el._markup=value}}
 const shapes={
+ bell:'<path d="M2 12h2m3-9v18m4-15v12m4-10v8m4-6v4m3-2h.2"/>',
+ knock:'<path d="M2 12h2m3-9v18m4-12v6m4-3h2m2-7v14m3-10v6"/>',
+ count:'<path d="M3 3v18m6-15v12m6-12v12m6-12v12"/>',
  human:'<circle cx="12" cy="7" r="4"/><path d="M4 21v-2c0-8 16-8 16 0v2z"/>',
  circle:'<circle cx="12" cy="12" r="5"/><circle cx="12" cy="2.5" r="1.6"/><circle cx="12" cy="21.5" r="1.6"/><circle cx="2.5" cy="12" r="1.6"/><circle cx="21.5" cy="12" r="1.6"/>',
  across:'<path d="M1 12Q12 -2 23 12Q12 26 1 12Z"/><circle cx="12" cy="12" r="4"/>',
@@ -168,11 +171,12 @@ $('resetPov').onclick=()=>setPov(0,75)
 // A personal display preference. It never alters anyone's lens or room state.
 const paletteKey='graphogram.appearance.v3'
 function appearance(){
- return {skin:$('skin').value,blend:$('blend').value,light:$('light').valueAsNumber,
+ return {cameraColor:$('cameraColor').value,skin:$('skin').value,blend:$('blend').value,light:$('light').valueAsNumber,
    avatarScale:$('avatarSize').valueAsNumber/100,grid:$('grid').checked}
 }
 function colorControls(){
  const settings=appearance()
+ $('club').classList.toggle('monochrome',settings.cameraColor==='mono')
  const light=settings.light
  $('lightValue').textContent=(light>0?'+':'')+light+'%'
  $('sizeValue').textContent=$('avatarSize').value+'%'
@@ -184,6 +188,7 @@ try{
  const previous=localStorage.getItem('graphogram.appearance.v2')
  const saved=JSON.parse(current??previous??localStorage.getItem('graphogram.appearance.v1')??localStorage.getItem('hyperreality.circle.colors.v1'))
  if(saved){
+   if(saved.cameraColor==='mono')$('cameraColor').value='mono'
    if(current&&saved.skin==='bright')$('skin').value=saved.skin
    if([...$('blend').options].some(o=>o.value===saved.blend))$('blend').value=saved.blend
    if(Number.isFinite(saved.light))$('light').value=saved.light
@@ -192,10 +197,10 @@ try{
    $('grid').checked=saved.grid===true
  }
 }catch{}
-$('skin').onchange=$('grid').onchange=$('blend').onchange=colorControls
+$('cameraColor').onchange=$('skin').onchange=$('grid').onchange=$('blend').onchange=colorControls
 $('avatarSize').oninput=$('light').oninput=colorControls
 $('resetColors').onclick=()=>{
- $('skin').value='wireframe';$('blend').value='balanced';$('light').value=0
+ $('cameraColor').value='color';$('skin').value='wireframe';$('blend').value='balanced';$('light').value=0
  $('grid').checked=false;$('avatarSize').value=$('avatarSize').defaultValue
  colorControls()
 }
@@ -388,7 +393,6 @@ function mixer(){
  $('checkVoices').hidden=!checking&&audibleAgents().length<2
  $('checkVoices').textContent=checking?'Stop voices':'Hear agents together'
 }
-$('mono').onchange=()=>$('club').classList.toggle('monochrome',$('mono').checked)
 function toggleTube(id){
  if(s.floor)return notice('End room audio to change private lines.')
  const q=get(id)
@@ -745,7 +749,7 @@ function help(){
   '<h3>Voices</h3><p>Tap Hear, turn on your mic and wait for Listening. Say “tell me a story” or “give me a dare,” then pause. English speech recognition runs on your device while connected to an agent. Switch it off in Settings. You can also type, or hum one steady note for a story or clue.</p>'+
   '<p>Ask something else and the agent improvises with a small local AI. It can make things up. Its short conversation memory clears when you disconnect from it. Models download on first use. See Settings for sizes and controls.</p>'+
   '<h3>Point of view</h3><p>In Across, drag the panorama to turn or move YOU on the circle below. The two views move together. You can select a number in either view. Each arrow moves 15° around the circle. Hold Shift for 5° steps. Both lower corners of each frame sit on the thin ring. The view starts on the arc between them. Near sets the width there and Far sets it at the opposite portrait. Both use the distance between those points as 100%. Hosts can drag agents in Circle. To see two overlap, drag one onto another and look Across. Re-space restores even spacing.</p>'+
-  '<h3>Appearance</h3><p>Avatar size starts at 150% and ranges from 70% to 180%. Shoulder spacing follows the circle in both views. The wall in Across shows the colors behind the heads in Circle, including your own field of view and any overlaps. Turn on the grid to see the curve of the room.</p><p>Balanced blends the seat colors as you move. Additive mixes light, Subtractive mixes paints and Multiply stacks tinted layers. Overlap light has the strongest effect where everyone’s view intersects.</p><p>Wireframe uses detailed portraits in the seat palette. Bright uses simpler faces. On phones, tap the caret below the circle for settings and chat. Cameras show live video when enabled. Appearance settings only affect your view.</p>'+
+  '<h3>Appearance</h3><p>Avatar size starts at 150% and ranges from 70% to 180%. Shoulder spacing follows the circle in both views. The wall in Across shows the colors behind the heads in Circle, including your own field of view and any overlaps. Turn on the grid to see the curve of the room.</p><p>Balanced blends the seat colors as you move. Additive mixes light, Subtractive mixes paints and Multiply stacks tinted layers. Overlap light has the strongest effect where everyone’s view intersects.</p><p>Wireframe uses detailed portraits in the seat palette. Bright uses simpler faces. On phones, tap the caret below the circle for settings and chat. Camera video switches every live cutout between Color and B&amp;W. Appearance settings only affect your view.</p>'+
   '<h3>Camera and mic</h3><p>Everyone sees your camera cutout and a live volume meter whenever your mic is on, even when you have no connections. Parts of your background may show. Only people you send to can hear you. Other players see the lines move with your volume. Closing your last connection switches your mic off. Headphones help keep other voices out of your mic.</p>'+
   '<h3>Blind Spot</h3><p>Trade clues about the symbols behind you. Move opposite your partner or widen both views. Match agent widths to yours to see each other more easily.</p>'+
   btn('Play Blind Spot','challenge','btn gold')+' '+btn('Room options','rooms','btn'))
