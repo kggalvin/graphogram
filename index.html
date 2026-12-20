@@ -28,10 +28,10 @@
 <div id="club">
 <header id="mast">
  <div class="identity">
-  <h1><a href="./games/" title="gamebrain" aria-label="Graphogram · Back to gamebrain"><img alt="" src="./club.svg?v=faed8c22e8e0">Graphogram</a></h1>
+  <h1><a href="./games/" title="Game Deck" aria-label="Graphogram · Back to Game Deck"><img alt="" src="./club.svg?v=faed8c22e8e0">Graphogram</a></h1>
   <nav id="views" aria-label="Viewpoint">
-   <button id="circle" data-do="circle" aria-pressed="true"><span data-icon="circle"></span>Circle</button>
-   <button id="across" data-do="across" aria-pressed="false"><span data-icon="across"></span>Across</button>
+   <button id="circle" data-do="circle" aria-pressed="false"><span data-icon="circle"></span>Circle</button>
+   <button id="across" data-do="across" aria-pressed="true"><span data-icon="across"></span>Across</button>
   </nav>
  </div>
  <div id="controls" role="group" aria-label="Audio and video controls">
@@ -45,12 +45,12 @@
  <div class="actions">
   <button id="help" data-do="help" aria-label="Help and games" title="Help and games">?</button>
   <button id="invite" data-do="invite"><span data-icon="invite"></span>Invite</button>
-  <button id="sidebar" data-do="sidebar" aria-expanded="true" aria-controls="desk" title="Hide panel" aria-label="Hide panel"><span class="drawerLabel">Settings &amp; chat <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m4 7 6 6 6-6" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></span><span data-icon="panel"></span><span><span id="panelVerb">Hide</span><span class="panelNoun"> panel</span></span></button>
+  <button id="sidebar" data-do="sidebar" aria-expanded="false" aria-controls="desk" title="Show panel" aria-label="Show panel"><span class="drawerLabel">Settings &amp; chat <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m4 7 6 6 6-6" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></span><span data-icon="panel"></span><span><span id="panelVerb">Show</span><span class="panelNoun"> panel</span></span></button>
  </div>
 </header>
 <main>
- <section id="panorama" aria-label="Across the room" hidden></section>
- <section id="floor" aria-label="Club table" data-view="circle">
+ <section id="panorama" aria-label="Across the room"></section>
+ <section id="floor" aria-label="Club table" data-view="across">
   <div id="stage"></div>
   <button id="floorLive" data-do="stopFloor" hidden></button>
   <output id="cueFlash" aria-live="polite" hidden></output>
@@ -58,7 +58,7 @@
   <button id="listen" data-do="listen" hidden>Enable sound</button>
   <p id="dragHint"><span data-icon="drag"></span>Drag your seat to move.</p>
  </section>
- <aside id="desk" aria-label="View, seats and chat">
+ <aside id="desk" hidden aria-label="View, seats and chat">
   <div id="viewControls">
   <div id="pov">
    <div class="sectionTitle">
@@ -175,7 +175,7 @@
     <div id="game" hidden></div>
    </div>
   </section>
-  <div id="deskFoot"><a href="./games/">gamebrain</a><button type="button" data-rate="graph" title="Rate this game" aria-label="Rate this game" aria-haspopup="dialog"><span aria-hidden="true">☆</span> <span>Rate</span></button><button data-do="rooms">Room options</button><button data-do="help">Help</button></div>
+  <div id="deskFoot"><a href="./games/">Game Deck</a><button type="button" data-rate="graph" title="Rate this game" aria-label="Rate this game" aria-haspopup="dialog"><span aria-hidden="true">☆</span> <span>Rate</span></button><button data-do="rooms">Room options</button><button data-do="help">Help</button></div>
   </div>
  </aside>
 </main>
@@ -187,6 +187,6 @@
 </dialog>
 <div id="notice" role="status" hidden></div>
 <noscript>Please turn on JavaScript to enter Graphogram.</noscript>
-<script type="module" src="./club.js?v=faed8c22e8e0"></script>
+<script type="module" src="./club.js?v=across2"></script>
 </body>
 </html>

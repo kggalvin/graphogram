@@ -30,7 +30,7 @@ const icon=k=>'<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="c
 for(const el of document.querySelectorAll('[data-icon]'))el.innerHTML=icon(el.dataset.icon)
 const btn=(label,action,cls='btn',v='')=>'<button class="'+cls+'" data-do="'+action+'" data-val="'+esc(v)+'">'+esc(label)+'</button>'
 const streams=new Map(),tally=new Set()
-let s,room,stage,local={},mode='circle',speaking=null,audible=true,puzzle=null,chatter=0,playOnConnect=false
+let s,room,stage,local={},mode='across',speaking=null,audible=true,puzzle=null,chatter=0,playOnConnect=false
 let panel='',status='',noticeTimer,warned=false,rejoinTimer
 let preview=null,previewTimer,lastSpeech=null,speechRequest=0
 const get=id=>s?.seats.find(q=>q.id===id)
@@ -210,7 +210,7 @@ function dragHint(){
  markup($('dragHint'),icon('drag')+text)
 }
 const phone=matchMedia('(max-width:620px), (max-width:950px) and (max-height:520px) and (pointer:coarse)')
-let desktopView='circle',desktopPanel=true
+let desktopView='across',desktopPanel=false
 function adaptLayout(){
  const small=phone.matches
  document.documentElement.classList.toggle('phone',small)
@@ -796,7 +796,7 @@ function rejoin(){
  // Let the broker release the previous host ID before a new election.
  rejoinTimer=setTimeout(()=>{
    stage=createStage()
-   setView('circle')
+   setView(mode)
    demo(true)
  },1400)
 }
