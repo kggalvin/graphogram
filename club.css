@@ -465,3 +465,20 @@ h1 a:hover{text-decoration:underline}
  .phone #mast #help{grid-area:1/7/2/8}
  .phone #mast h1,.phone #mast:before{display:none}
 }
+
+#roomSound{order:-3;flex-shrink:0;padding:18px 0 15px;border-bottom:1px solid var(--rule)}
+#roomSound .sectionTitle{margin:0 0 10px}
+#normal{font-size:14px;text-decoration:underline}
+.roomButtons{display:flex;gap:6px}
+.roomButtons button{flex:1;border:1px solid #aaa;min-height:36px;font-size:14px}
+.roomButtons.samples button{font-size:13px;border-color:var(--rule)}
+.roomButtons button:hover{background:var(--wash)}
+.roomButtons button[aria-pressed=true],#floorLive,#cueFlash{color:white;background:#222}
+#floorNote{font-size:13px;color:var(--muted);margin:9px 0;min-height:18px}
+#floorLive,#cueFlash{position:absolute;z-index:9;left:50%;transform:translate(-50%,-50%);white-space:nowrap}
+#floorLive{top:50%;padding:8px 13px;font-size:14px;border:1px solid white}
+#cueFlash{top:37%;font-size:clamp(17px,2vw,26px);padding:7px 17px;pointer-events:none}
+.phone #roomSound{margin-inline:0}
+.phone #club #desk #roomControls{order:-1}
+.phone #roomSound .roomButtons button{min-height:44px}
+.phone #floorLive{font-size:12px}

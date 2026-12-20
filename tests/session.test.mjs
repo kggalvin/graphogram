@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {EventEmitter} from 'node:events'
-import {Room,Roster,inviteCode} from '../room.js'
+import {Room,Roster,inviteCode,audience} from '../room.js'
 import {bust} from '../people.js'
 import {micLevel} from '../tubes.js'
 
@@ -93,4 +93,35 @@ test('Meter relay binds sender identity and forwards only authorized activity me
   sender.deliver({type:'meter',level:-1,to:[board.host]})
   assert.deepEqual(listener.packets.at(-1),{type:'meter',from:guest,level:-1,to:[]})
   assert.equal(sender.packets.length,0)
+})
+
+test('Guests can open and end room audio without mutating private connections',()=>{
+  const board=new Roster('Host',1)
+  const speaker=board.add('Speaker'),listener=board.add('Listener')
+  board.act(listener.id,{op:'connect',id:board.host})
+  const line=listener.line
+  board.act(listener.id,{op:'floor',kind:'all'})
+  assert.deepEqual(audience(board.view(board.host),board.host),[speaker.id,listener.id])
+  board.act(speaker.id,{op:'floor',kind:'one',by:listener.id,previous:board.floor.key})
+  assert.deepEqual(audience(board.view(listener.id),listener.id),[speaker.id])
+  assert.throws(()=>board.act(board.host,{op:'floor',kind:'off',previous:'stale'}))
+  board.remove(speaker)
+  assert.equal(board.floor,null)
+  assert.equal(listener.line,line)
+  assert.deepEqual(audience(board.view(board.host),board.host),[listener.id])
+})
+
+test('Cue requests are bounded, ephemeral and attributed to the sending seat',()=>{
+  const cues=[]
+  const room=new Room({onCue:(...a)=>cues.push(a)})
+  const board=room.board=new Roster('Host')
+  const guest=board.add('Guest')
+  const sender=connection()
+  room._incoming(sender)
+  ;[...room.links][0].id=guest.id
+  for(const kind of ['other','count','count'])sender.deliver({type:'cue',kind,from:board.host})
+  assert.deepEqual(cues,[['count',240,guest.id]])
+  assert.equal(sender.packets.length,1)
+  assert.equal(sender.packets[0].from,guest.id)
+  assert.equal('cue' in board.view(guest.id),false)
 })

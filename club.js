@@ -1,4 +1,5 @@
-import {Room} from './room.js?v=0c571e3f0fe6'
+import {CuePlayer} from './cues.js?v=ef295b7c6dfe'
+import {Room,audience} from './room.js?v=ef295b7c6dfe'
 import {Stage,symbol,symbols,symbolAt,canSeePanel,turnStep} from './stage.js?v=0c571e3f0fe6'
 import {ClubVoice} from './club-voice.js?v=995bac9b348a'
 import {SpeechInput} from './speech-input.js?v=995bac9b348a'
@@ -99,12 +100,44 @@ function modal(key,title,body){
 }
 function close(){panel='';$('panel').close()}
 $('panel').onclose=()=>{if(!$('panel').open)panel=''}
+const cues=new CuePlayer()
+let flash
+function receiveCue(kind,delay,from){
+ if(!s||!get(from))return
+ const ctx=audible&&voice.audio?.state==='running'?voice.audio:null
+ cues.play(kind,delay,ctx,title=>{
+   const el=$('cueFlash')
+   el.hidden=false
+   el.textContent=title+(audible&&!ctx?' · Tap to enable sound':'')
+   clearTimeout(flash)
+   flash=setTimeout(()=>el.hidden=true,typeof title==='string'&&title.length===1?370:1150)
+ })
+}
+// Remote cue events never request permission or resume a suspended context.
+for(const event of ['pointerdown','keydown'])document.addEventListener(event,()=>{
+ if(audible&&voice.audio?.state!=='running')voice.unlock()
+},{capture:true,passive:true})
+function roomAudio(){
+ const f=s.floor,one=f?.kind==='one',mine=f?.by===s.me
+ const who=one?mine?'You':label(get(f.by)):''
+ const name=one?who+' to all':'Everyone'
+ $('floorLive').hidden=$('normal').hidden=!f
+ $('floorLive').textContent=name+'  ×'
+ $('floorLive').title='Return to private audio'
+ $('everyone').setAttribute('aria-pressed',String(f?.kind==='all'))
+ $('broadcast').setAttribute('aria-pressed',String(one&&mine))
+ $('floorNote').textContent=f?one&&!mine?'Only '+who+' can speak.':local.mic?'Everyone hears you.':'Turn on Mic to speak to everyone.':'Cues play for everyone with sound on.'
+ if(f&&!s.seats.some(q=>q.id!==s.me&&!q.agent))$('floorNote').textContent='Invite people to share live audio.'
+ $('mic').title=f?$('floorNote').textContent:'Only connected seats can hear you.'
+ $('mic').disabled=!!local.busy||!!(one&&!mine)
+}
 function renderControls(){
  for(const [id,flag,word] of [['mic',local.mic,'Mic'],['cam',local.cam,'Camera'],['sound',audible,'Sound']]){
    $(id).setAttribute('aria-pressed',String(!!flag))
    $(id).lastElementChild.textContent=word+(flag?' on':' off')
    $(id).disabled=id!=='sound'&&!!local.busy
  }
+ if(s)roomAudio()
 }
 // Local changes update the picture on every input. Room coalesces network
 // traffic, so older snapshots may arrive while a slider is still moving.
@@ -238,7 +271,7 @@ function paintTable(){
  if(!s||!stage)return
  stage.set({mode,confirm:s.confirm,reset:s.reset,...appearance(),
    host:host(),game:!!puzzle,me:s.me,pair:s.pair,selected:s.pair,players:s.seats.map(q=>({
-   ...projected(q),name:label(q)+(q.id===s.me?' YOU':''),
+   ...projected(q),connections:s.floor?(q.agent?[]:audience(s,q.id)):q.connections,name:label(q)+(q.id===s.me?' YOU':''),
    avatar:q.portrait,bot:q.agent,stream:streams.get(q.id)||null,
    sendMic:!!local.mic&&room.sendsTo(q.id)&&(!q.agent||!voice.ensemble.size),
    speaking:q.id===speaking||!!voice.ensemble.get(q.id)?.source,muted:true,number:number(q)
@@ -267,7 +300,7 @@ function directory(){
 // playback element, independent of which conversation is in the chat panel.
 const receivers=new Map(),muted=new Set(),threads=new Map()
 let voiceBlocked=false
-const hears=id=>audible&&!muted.has(id)
+const hears=id=>audible&&!muted.has(id)&&(!s?.floor||!get(id)?.agent)
 function removeReceiver(id){
  const el=receivers.get(id)
  el.muted=true;el.pause();el.srcObject=null
@@ -281,7 +314,8 @@ function listenButton(){
 function setReceiver(){
  watchHum()
  const wanted=new Map()
- for(const id of s?.connections||[]){
+ for(const id of s?audience(s,s.me):[]){
+   if(s.floor?.kind==='one'&&s.floor.by!==id)continue
    const stream=streams.get(id)
    if(!get(id)?.agent&&!room.closingLines.has(id)&&stream?.getAudioTracks().some(t=>t.readyState==='live')){
      wanted.set(id,stream)
@@ -317,7 +351,7 @@ function syncSettings(){
  $('modeInfo').textContent=!host()?'The host sets the audio mode for the room.':
    s.multiple?'Everyone can connect to several seats. Switching back keeps the newest pairs that fit.':
    'Switch partners with one tap. Choose Multiple to let everyone keep several lines open.'
- $('audioMode').hidden=!s.multiple&&!host()
+ $('audioMode').hidden=!!s.floor||!s.multiple&&!host()
  $('audioMode').textContent=s.multiple?'Multiple':'One at a time'
 }
 for(const id of ['single','multiple'])$(id).onchange=()=>{
@@ -330,7 +364,7 @@ function audibleAgents(){
 }
 function mixer(){
  const ids=s.connections
- $('mixer').hidden=!s.multiple||!ids.length
+ $('mixer').hidden=!!s.floor||!s.multiple||!ids.length
  if($('mixer').hidden){markup($('routes'),'');return}
  $('mixCount').textContent='Connections · '+ids.length
  $('endAll').hidden=ids.length<2
@@ -356,6 +390,7 @@ function mixer(){
 }
 $('mono').onchange=()=>$('club').classList.toggle('monochrome',$('mono').checked)
 function toggleTube(id){
+ if(s.floor)return notice('End room audio to change private lines.')
  const q=get(id)
  if(!q||id===s.me)return
  if(s.connections.includes(id)){room.disconnect(id);setReceiver();return}
@@ -447,12 +482,12 @@ function link(){
  syncSettings()
  mixer()
  const q=partner()
- $('idle').textContent=s.multiple?'Tap numbers to connect to several seats.':'Select a number to connect.'
+ $('idle').textContent=s.floor?'Private lines paused.':s.multiple?'Tap numbers to connect to several seats.':'Select a number to connect.'
  const agent=q||s.seats.find(t=>t.avail&&t.agent)
  $('idle').hidden=!!q
  $('talk').hidden=!q
- $('detach').hidden=!q
- $('hear').hidden=!agent?.agent||muted.has(q?.id)
+ $('detach').hidden=!q||!!s.floor
+ $('hear').hidden=!!s.floor||!agent?.agent||muted.has(q?.id)
  $('hear').lastElementChild.textContent=q?'Replay voice':agent?'Hear '+label(agent):''
  $('connection').textContent=q?'Chat · '+label(q):'Chat'
  if(q){
@@ -464,6 +499,12 @@ function link(){
 function update(state){
  const previous=s
  s=state
+ if(previous?.floor?.key!==s.floor?.key){
+   silence()
+   if(s.floor&&room.canBroadcast()&&!local.mic)notice('Room audio · Turn on Mic to speak to everyone.')
+   else if(!s.floor)notice('Private audio restored. Mic off.')
+ }
+ roomAudio()
  const changed=previous?.pair!==s.pair
  const keepMuted=previous?.multiple&&!s.multiple&&muted.has(s.pair)
  if(keepMuted){
@@ -500,6 +541,7 @@ function update(state){
 }
 function createRoom(){
  const r=new Room({
+  onCue:(...args)=>{if(room===r)receiveCue(...args)},
   onState:value=>{if(room===r)update(value)},
   onMeter:(id,level,to)=>{if(room===r)stage?.meter(id,level,to)},
   onLocal:info=>{if(room!==r)return;local=info;watchHum();renderControls();if(s){link();paintTable()}if(info.error)notice(info.error)},
@@ -664,7 +706,7 @@ function inviteState(){
 }
 function signin(code=''){
  modal('join','Join Graphogram','<form id="admission"><label>Club code<input id="joinCode" required maxlength="'+(code.length===8?8:3)+'" placeholder="ABC" autocomplete="off" spellcheck="false" autocorrect="off"  value="'+esc(code)+'" autocapitalize="characters"></label>'+
-  '<p>You’ll get a seat number. Camera and mic start off. Everyone sees camera video and the level of an open mic. Only connected seats exchange audio.</p>'+
+  '<p>You’ll get a seat number. Camera and mic start off. Everyone sees camera video and the level of an open mic. Room audio can reach all seats. You control your mic.</p>'+
   '<button class="btn gold" type="submit">Join room</button></form>'+
   '<div class="inline" id="expired" hidden>'+btn('Join public test room','reset','btn')+btn('Open solo','solo','subtle')+'</div>')
  $('joinCode').oninput=e=>{e.target.value=e.target.value.toUpperCase().replace(/[^A-Z]/g,'')}
@@ -699,6 +741,7 @@ function help(){
   '<h3>Audio connections</h3><p>Tap a number or face to connect. Tap it again to disconnect. In One at a time, choosing a new seat switches partners. The host can select Multiple in Settings to let everyone keep several lines open.</p>'+
   '<p>In Multiple, use Send to choose who hears your mic and Hear to choose who you hear. The top controls affect every line. If someone connects while your mic is live, Send starts off for that person. Connections are direct. Two people linked to you need their own connection to hear each other.</p>'+
   '<p>Under Connections, choose a chat number to type privately or play Blind Spot. When you have two or more agents, try Hear agents together for a local sound check. Only the selected agent listens for your speech. All human seats with Send enabled can still hear you when your mic is on.</p>'+
+  '<h3>Room audio</h3><p>Everyone opens the room. Speak to all gives you the floor. Tap Mic to participate. End restores private lines with mics off. Bell, Knock and Count in play on every device with sound enabled.</p>'+
   '<h3>Voices</h3><p>Tap Hear, turn on your mic and wait for Listening. Say “tell me a story” or “give me a dare,” then pause. English speech recognition runs on your device while connected to an agent. Switch it off in Settings. You can also type, or hum one steady note for a story or clue.</p>'+
   '<p>Ask something else and the agent improvises with a small local AI. It can make things up. Its short conversation memory clears when you disconnect from it. Models download on first use. See Settings for sizes and controls.</p>'+
   '<h3>Point of view</h3><p>In Across, drag the panorama to turn or move YOU on the circle below. The two views move together. You can select a number in either view. Each arrow moves 15° around the circle. Hold Shift for 5° steps. Both lower corners of each frame sit on the thin ring. The view starts on the arc between them. Near sets the width there and Far sets it at the opposite portrait. Both use the distance between those points as 100%. Hosts can drag agents in Circle. To see two overlap, drag one onto another and look Across. Re-space restores even spacing.</p>'+
@@ -708,6 +751,7 @@ function help(){
   btn('Play Blind Spot','challenge','btn gold')+' '+btn('Room options','rooms','btn'))
 }
 function cleanup(){
+ cues.stop();clearTimeout(flash);$('cueFlash').hidden=true
  clearTimeout(rejoinTimer);clearTimeout(noticeTimer);$('notice').hidden=true
  clearTimeout(previewTimer);preview=null
  speechRequest++;lastSpeech=null
@@ -814,6 +858,15 @@ document.addEventListener('click',async e=>{
  if(k==='help')return help()
  if(k==='sidebar')return showPanel($('desk').hidden,true)
  if(!s)return
+ if(k==='stopFloor')return room.floor('off')
+ if(k==='floor'){
+   if(audible)voice.unlock()
+   return room.floor(el.getAttribute('aria-pressed')==='true'?'off':v)
+ }
+ if(k==='cue'){
+   if(audible)voice.unlock()
+   return room.cue(v)
+ }
  if(k==='invite'){voice.unlock();return invite()}
  if(k==='publish')return room.publish()
  if(k==='leave')return leave()
@@ -860,10 +913,10 @@ document.addEventListener('click',async e=>{
  }
  if(k==='hear'||k==='listen'||k==='sound'){
    audible=k==='sound'?!audible:true
-   if(!audible)silence()
+   if(!audible){silence();cues.stop()}
    else voice.unlock()
    renderControls();link();setReceiver();paintTable()
-   if(!audible)return
+   if(!audible||s.floor)return
    if(k==='hear'&&!s.pair)return toggleTube(s.seats.find(q=>q.agent&&q.avail)?.id)
    return speakLast()
  }

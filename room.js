@@ -34,6 +34,13 @@ function latest(seat){
   seat.line=edge?.line??null
   seat.ticket=edge?.ticket??null
 }
+// Room-wide audio is a temporary overlay. Private links, chat receipts and
+// per-line preferences stay in the roster while it is active.
+export function audience(s,id){
+  if(!s.floor)return s.seats.find(q=>q.id===id)?.connections||[]
+  const {kind,by}=s.floor
+  return s.seats.filter(q=>!q.agent&&q.id!==id&&(kind==='all'||id===by||q.id===by)).map(q=>q.id)
+}
 const emptySeat='That seat is no longer here.'
 const closed='This club has closed. Ask the host for a new link.'
 
@@ -60,6 +67,7 @@ export class Roster {
   constructor(name,count=0){
     this.seats=[]
     this.serial=0
+    this.floor=null
     this.multiple=false
     this.revision=0
     this.sequence=0
@@ -146,6 +154,7 @@ export class Roster {
     }
   }
   remove(seat){
+    if(this.floor?.by===seat.id)this.floor=null
     this.release(seat)
     this.seats=this.seats.filter(q=>q!==seat)
     if(!this.manual)distribute(this.seats)
@@ -156,6 +165,11 @@ export class Roster {
     const host=()=>require(id===this.host,'Only the host can do that.')
     const other=this.find(a.id)
     switch(a.op){
+      case 'floor':
+        require(['all','one','off'].includes(a.kind),'Unknown audio mode.')
+        require((this.floor?.key??null)===(a.previous??null),'The room mode changed.')
+        this.floor=a.kind==='off'?null:{kind:a.kind,by:id,key:roll(20)}
+        break
       case 'mode':
         host();this.setMultiple(a.multiple)
         break
@@ -218,7 +232,7 @@ export class Roster {
   }
   view(id){
     const me=this.find(id)
-    return {host:this.host,me:id,reset:this.reset,confirm:me.confirm,pair:me.pair,avail:free(me),syncAgents:this.syncAgents,
+    return {host:this.host,me:id,floor:this.floor,reset:this.reset,confirm:me.confirm,pair:me.pair,avail:free(me),syncAgents:this.syncAgents,
       multiple:this.multiple,revision:this.revision,connections:[...me.links.keys()],
       seats:this.seats.map(q=>({id:q.id,name:q.name,agent:q.agent,portrait:q.portrait,angle:q.angle,placed:q.placed??0,
         near:q.near,far:q.far,pair:q.pair,connections:[...q.links.keys()],
@@ -258,8 +272,8 @@ const bounded=(q,n,ms)=>{
 }
 
 export class Room {
-  constructor({onState=noop,onLocal=noop,onStream=noop,onMessage=noop,onGame=noop,onMeter=noop,onStatus=noop}={}){
-    Object.assign(this,{onState,onLocal,onStream,onMessage,onGame,onMeter,onStatus})
+  constructor({onState=noop,onLocal=noop,onStream=noop,onMessage=noop,onGame=noop,onMeter=noop,onCue=noop,onStatus=noop}={}){
+    Object.assign(this,{onState,onLocal,onStream,onMessage,onGame,onMeter,onCue,onStatus})
     this.links=new Set()
     this.inbox=[];this.outbox=[]
     this.pending=[]
@@ -417,8 +431,11 @@ export class Room {
         if(!link.id){
           require(m.type==='join','Sign in to the club.')
           link.id=this.board.admit(m.name,this.demoMode).id
+          wire(conn,{type:'ping',t:link.ping=Date.now()})
           this._broadcast()
         }else if(m.type==='leave')lost()
+        else if(m.type==='cue')this._cue(link.id,m.kind)
+        else if(m.type==='pong'&&m.t===link.ping)link.delay=Math.min(200,(Date.now()-m.t)/2)
         else if(m.type==='action'){
           if(m.action?.op!=='disconnect')require(bounded(link.controls,48,1000),'Slow down for a moment.')
           this._action(link.id,m.action)
@@ -466,6 +483,8 @@ export class Room {
           this.onStatus('open','Joined the club.')
         }
       }else if(m.type==='closed')lost()
+      else if(m.type==='ping')wire(conn,{type:'pong',t:m.t})
+      else if(m.type==='cue'&&this.state)this.onCue(m.kind,m.delay,m.from)
       else if(m.type==='meter')this._meter(m.from,m)
       else if(m.type==='signal'&&this.state?.seats.some(q=>q.id===m.from&&!q.agent))this.lines?.signal(m.from,m.data)
       else if(m.type==='error'){
@@ -487,7 +506,7 @@ export class Room {
     if(this.board){
       for(const link of this.links){
         if(now-link.last>12000)this._remove(link)
-        else if(link.id)wire(link.conn,{type:'ping'})
+        else if(link.id)wire(link.conn,{type:'ping',t:link.ping=now})
       }
     }else if(this.state){
       if(now-this.last>12000)this.close('Lost contact with the host.')
@@ -527,7 +546,8 @@ export class Room {
     if(!Number.isInteger(level)||level< -1||level>15||!Array.isArray(to)||to.length>7)return
     const seat=this.state?.seats.find(s=>s.id===from&&!s.agent)
     if(!seat)return
-    const targets=level<0?[]:seat.connections.filter(id=>to.includes(id))
+    const targets=level<0||this.state.floor?.kind==='one'&&this.state.floor.by!==from?[]:
+      audience(this.state,from).filter(id=>to.includes(id))
     this.onMeter(from,level,targets)
     if(this.board)for(const link of this.links){
       if(link.id&&link.id!==from)wire(link.conn,{type:'meter',from,level,to:targets})
@@ -543,6 +563,14 @@ export class Room {
     const prev=this.state
     if(prev&&s.reset!==prev.reset)this.cancelAdjustment('move')
     this.state=s
+    if(prev&&prev.floor?.key!==s.floor?.key){
+      // Never turn a private mic into a broadcast at someone else's request.
+      // A locally requested broadcast can keep the exact track we approved.
+      const own=s.floor?.by===s.me&&s.floor.kind===this.floorRequest?.kind&&
+        this.floorRequest.track&&this.floorRequest.track===this.lines.tracks.audio
+      this.floorRequest=null
+      if(!own)this.lines.stopMic()
+    }
     if(!this.lines){
       this.lines=new Lines({selfId:s.me,iceServers,onStream:this.onStream,onLocal:this.onLocal,
         send:(to,data)=>this.board?this._relay(s.me,to,data):wire(this.conn,{type:'signal',to,data}),
@@ -606,6 +634,21 @@ export class Room {
   }
   _route(){
     const s=this.state
+    if(s.floor){
+      const routes=new Map()
+      const live=this.canBroadcast()
+      const targets=new Set(audience(s,s.me))
+      for(const q of s.seats){
+        if(q.id===s.me||q.agent)continue
+        const edge=this.channels.get(q.id)
+        // Preserve a private data channel, even when its voice is off.
+        if(edge||targets.has(q.id))routes.set(q.id,{
+          line:edge?.line||s.floor.key+':'+[s.me,q.id].sort().join(':'),
+          sendMic:live&&targets.has(q.id)
+        })
+      }
+      return this.lines.route(routes)
+    }
     if(!s.multiple){
       const human=s.seats.find(q=>q.id===s.pair&&q.pair===s.me&&!q.agent)
       if(human&&this.line&&!this.ending&&!this.intent&&!this.closingLines.has(human.id))this.lines.pair(human.id,this.line)
@@ -635,7 +678,29 @@ export class Room {
     this._route()
     this.onState(this.state)
   }
+  canBroadcast(){
+    const s=this.state
+    return !s?.floor||s.floor.kind==='all'||s.floor.by===s.me
+  }
+  floor(kind){
+    this.floorRequest={kind,track:this.lines?.tracks.audio}
+    if(!this._do({op:'floor',kind,previous:this.state.floor?.key??null}))this.floorRequest=null
+  }
+  cue(kind){
+    if(this.closed||!this.state)return
+    if(this.board)this._cue(this.state.me,kind)
+    else wire(this.conn,{type:'cue',kind})
+  }
+  _cue(from,kind){
+    if(!['bell','knock','count'].includes(kind)||!this.board.find(from)||Date.now()<this.nextCue)return
+    this.nextCue=Date.now()+(kind==='count'?1900:550)
+    // A short lead-in minus each peer's estimated one-way latency. Events
+    // are never saved in room snapshots, so late joiners hear no old cues.
+    for(const link of this.links)if(link.id)wire(link.conn,{type:'cue',kind,from,delay:240-(link.delay||0)})
+    this.onCue(kind,240,from)
+  }
   sendsTo(id){
+    if(this.state?.floor)return this.canBroadcast()&&audience(this.state,this.state.me).includes(id)
     return !!this.channels.get(id)?.sendMic&&!this.closingLines.has(id)
   }
   setMultiple(multiple){return this._do({op:'mode',multiple})}
@@ -751,7 +816,7 @@ export class Room {
     if(this.intent)return true // Disconnect whichever tube the host confirms.
     return this._do({op:'disconnect',id,line:this.line})
   }
-  toggleMic(){if(!this.ending)return this.lines?.toggleMic()}
+  toggleMic(){if(!this.ending&&this.canBroadcast())return this.lines?.toggleMic()}
   toggleCam(){return this.lines?.toggleCam()}
   _data(from,m){
     if(this.closed||this.closingLines.has(from)||!this.channels.has(from)||

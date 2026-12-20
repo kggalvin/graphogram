@@ -48,3 +48,9 @@ The repository root is a standalone static site. GitHub Pages publishes the root
 The room host is a browser tab. PeerJS supplies signaling and a STUN server assists direct WebRTC connections. This test build has no TURN relay, so some networks cannot connect. Short room codes are easy to guess. Anyone with the invite code can try to join. Avoid sharing sensitive material in the public room.
 
 Authored responses use prerecorded [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M) voices. See [speech credits](speech/NOTICE.txt) and [voice credits](speech/voice/NOTICE.txt) for the on-device components.
+
+### Room audio
+
+Anyone can tap **Everyone** to open group audio or **Speak to all** to take the floor. A live mic follows its owner's own request. When someone else changes the mode, your mic switches off. Use **Mic** to join an open group. Everyone present and anyone joining can hear live room mics. **End** restores the earlier private connections with mics off. Private chat stays on its selected line.
+
+**Bell**, **Knock** and **Count in** reach all browsers, including people outside your audio connections. Tap once in the page to enable audio. Sound off keeps the visual cue. The four-beat count runs at 120 BPM. Playback accounts for estimated connection latency, though browsers and networks can introduce delay.

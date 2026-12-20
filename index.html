@@ -8,7 +8,7 @@
 <title>Graphogram</title>
 <meta name="description" content="Sit in a circle with people and AI performers. Move around the room, mix colors and connect voices.">
 <link rel="icon" href="./club.svg" type="image/svg+xml">
-<link rel="stylesheet" href="./club.css?v=0c571e3f0fe6">
+<link rel="stylesheet" href="./club.css?v=ef295b7c6dfe">
 <link rel="stylesheet" href="./stage.css?v=61d4713cf8c3">
 </head>
 <body>
@@ -50,6 +50,8 @@
  <section id="panorama" aria-label="Across the room" hidden></section>
  <section id="floor" aria-label="Club table" data-view="circle">
   <div id="stage"></div>
+  <button id="floorLive" data-do="stopFloor" hidden></button>
+  <output id="cueFlash" aria-live="polite" hidden></output>
   <button id="detach" data-do="end" hidden></button>
   <button id="listen" data-do="listen" hidden>Enable sound</button>
   <p id="dragHint"><span data-icon="drag"></span>Drag your seat to move.</p>
@@ -120,6 +122,19 @@
   </details>
   </div>
   <div id="roomControls">
+  <section id="roomSound" aria-label="Room sound">
+   <div class="sectionTitle"><h2>Room audio</h2><button data-do="stopFloor" id="normal" hidden>End</button></div>
+   <div class="roomButtons">
+    <button id="everyone" data-do="floor" data-val="all" aria-pressed="false">Everyone</button>
+    <button id="broadcast" data-do="floor" data-val="one" aria-pressed="false">Speak to all</button>
+   </div>
+   <p id="floorNote">Use Mic to share your voice.</p>
+   <div class="roomButtons samples" aria-label="Send a cue to everyone">
+    <button data-do="cue" data-val="bell">Bell</button>
+    <button data-do="cue" data-val="knock">Knock</button>
+    <button data-do="cue" data-val="count" title="Four beats at 120 BPM">Count in</button>
+   </div>
+  </section>
   <section id="seating">
    <div class="deskTop"><h2 id="roomLabel">Seats</h2><button id="audioMode" data-do="audioMode" title="Audio settings" hidden></button><button id="roomCode" data-do="invite" hidden></button></div>
    <div id="directory" aria-label="Seats"></div>
@@ -164,6 +179,6 @@
 </dialog>
 <div id="notice" role="status" hidden></div>
 <noscript>Please turn on JavaScript to enter Graphogram.</noscript>
-<script type="module" src="./club.js?v=0c571e3f0fe6"></script>
+<script type="module" src="./club.js?v=ef295b7c6dfe"></script>
 </body>
 </html>
