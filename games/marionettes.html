@@ -1,52 +1,8 @@
 <!doctype html>
 <html lang="en">
-<head>
-<base href="../../sherlock-hums/">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Marionettes · gamebrain</title>
-<link rel="icon" href="../graphogram/games/doll.svg">
-<link rel="stylesheet" href="./marionettes.css?v=307e5605548a">
-<script type="module" src="./marionettes.js?v=307e5605548a"></script>
-<link rel="stylesheet" href="../graphogram/games/rate-button.css?v=1">
-<script type="module" src="../graphogram/games/feedback.js?v=1"></script>
-</head>
-<body>
-<header><a href="../graphogram/games/">← gamebrain</a>
-<div id="room"><button type="button" data-rate="doll" title="Rate this game" aria-label="Rate this game" aria-haspopup="dialog"><span aria-hidden="true">☆</span> <span>Rate</span></button><button id="host">Invite</button><button id="join">Join</button>
-<button id="copy" hidden></button><button id="leave" hidden>Leave</button></div></header>
-<main>
-<div>
-<div id="status" role="status">Solo · Mirror partner</div>
-<h1><span>Mari</span><i>o</i><br><b>nettes</b></h1>
-<p id="hint">Drag a dot to pull a string. Drag the palm to travel.</p>
-</div>
-<div id="stage" aria-label="Shared stage for four hands">
-<div id="left"><video autoplay playsinline muted></video></div>
-<div id="right"><video autoplay playsinline muted></video></div>
-<canvas id="wires"></canvas>
-</div>
-<div>
-<nav aria-label="Devices"><button id="camera" aria-pressed="false">Camera off</button><button id="color" aria-pressed="true">Color</button><button id="mic" aria-pressed="false">Mic off</button><button id="sound" aria-pressed="false">Sound off</button></nav>
-<section><button id="extra">+ Hand</button><button id="echo" aria-pressed="true">Mirror on</button>
-<select id="palette" aria-label="Stage colors"><option value="0">Pop</option><option value="1">Copper</option><option value="2">Ultraviolet</option><option value="3">Ink</option></select></section>
-<div class="cast"><strong><span id="mine">A</span> <span id="name-left">You</span></strong><label>1<select class="role" aria-label="Your first puppet"></select></label><label>2<select class="role" aria-label="Your second puppet"></select></label></div>
-<div class="cast"><strong><span id="theirs">B</span> <span id="name-right">Mirror</span></strong><label>1<select class="role" aria-label="Partner first puppet"></select></label><label>2<select class="role" aria-label="Partner second puppet"></select></label></div>
-<footer>Thumb + pinky → wrists<br>Index + ring → knees<br>Middle → head
-<select id="voice" aria-label="Instrument"><option value="glass">Glass</option><option value="reed">Reed</option><option value="wire">Wire</option></select></footer>
-<details><summary>Camera &amp; duet</summary>
-<p>Use one or two hands per camera. Spread your fingers, then lift just one. Both cameras use the full width. The hand mask may include nearby objects.</p>
-<select id="mask" aria-label="Camera mask"><option value="hands">Hands only</option><option value="person">Person + hands</option></select>
-<p>Invite a friend and keep this tab open. Share the code and admit your partner to exchange live video, audio and hand positions.</p></details>
-</div>
-<dialog id="dialog">
-<form id="joinForm">
-<label>Room code<input id="code" maxlength="3" pattern="[a-zA-Z]{3}" required placeholder="ABC" autocomplete="off" autocorrect="off"></label>
-<button type="submit">Join</button>
-</form>
-<div hidden id="request"><p>Someone wants to play. Admit them to your camera and mic if enabled?</p><button id="accept">Admit</button></div>
-<button id="cancel">Cancel</button>
-</dialog>
-</main>
-</body>
+<title>Marionettes · Game Deck</title>
+<script>location.replace('/gamebrain/playtest/marionettes.html'+location.search+location.hash)</script>
+<a href="/gamebrain/playtest/marionettes.html">Open Marionettes in Game Deck</a>
 </html>
