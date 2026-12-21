@@ -1,3 +1,5 @@
+import {captureInput,inputError} from './inputs.js'
+
 // One bidirectional WebRTC connection per pair. Acquire devices only on local
 // button presses. Signalling never starts a camera or microphone.
 const token = () => Array.from(crypto.getRandomValues(new Uint32Array(3)), n => n.toString(36)).join('-')
@@ -80,7 +82,7 @@ export class Lines {
       }
       const constraints = kind === 'audio' ? {echoCancellation: true, noiseSuppression: true} :
         {facingMode: 'user', width: {ideal: 352}, height: {ideal: 288}, frameRate: {ideal: 12, max: 17}}
-      const capture = await navigator.mediaDevices.getUserMedia({[kind]: constraints})
+      const capture = await captureInput(kind,constraints)
       if (this.closed || this.waiting.get(kind) !== request) {
         capture.getTracks().forEach(t => t.stop())
         return
@@ -108,8 +110,7 @@ export class Lines {
     } catch (err) {
       if (this.closed || this.waiting.get(kind) !== request) return
       this._release(kind)
-      this.error = label + (err.name === 'NotAllowedError' ? ' blocked. Allow it in your browser to join with media.' :
-        err.name === 'NotFoundError' ? ' not found.' : ' unavailable. Check your device and try again.')
+      this.error = inputError(label,err)
     } finally {
       if (this.waiting.get(kind) === request) {
         this.waiting.delete(kind)

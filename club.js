@@ -1,5 +1,5 @@
 import {CuePlayer} from './cues.js?v=ef295b7c6dfe'
-import {Room,audience,visualAudience,audioConnections} from './room.js?v=audio4'
+import {Room,audience,visualAudience,audioConnections} from './room.js?v=audio5'
 import {Stage,symbol,symbols,symbolAt,canSeePanel,turnStep} from './stage.js?v=audio4'
 import {ClubVoice} from './club-voice.js?v=memory1'
 import {SpeechInput} from './speech-input.js?v=995bac9b348a'

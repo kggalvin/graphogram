@@ -1,6 +1,6 @@
 // Only the host tab maintains the roster. PeerJS introduces control channels.
 // Camera tracks, audio, text and game moves go directly between seats.
-import {Lines} from './lines.js?v=995bac9b348a'
+import {Lines} from './lines.js?v=inputs1'
 import {agentNames} from './agents.js?v=995bac9b348a'
 
 const iceServers=[{urls:'stun:stun.l.google.com:19302'}]
