@@ -8,7 +8,7 @@
 <title>Graphogram</title>
 <meta name="description" content="Sit in a circle with people and AI performers. Move around the room, mix colors and connect voices.">
 <link rel="icon" href="./club.svg?v=faed8c22e8e0" type="image/svg+xml">
-<link rel="stylesheet" href="./club.css?v=faed8c22e8e0">
+<link rel="stylesheet" href="./club.css?v=audio3">
 <link rel="stylesheet" href="./stage.css?v=faed8c22e8e0">
 <link rel="stylesheet" href="./games/rate-button.css?v=1">
 <script type="module" src="./games/feedback.js?v=1"></script>
@@ -16,6 +16,7 @@
 <body>
 <div id="waiting" hidden>
  <div>
+  <a href="https://kggalvin.github.io/gamebrain/playtest/">← Game Deck</a>
   <h2 role="status">Joining the public test room…</h2>
   <p>Camera and microphone start off.</p>
   <div class="inline">
@@ -28,7 +29,7 @@
 <div id="club">
 <header id="mast">
  <div class="identity">
-  <h1><a href="./games/" title="Game Deck" aria-label="Graphogram · Back to Game Deck"><img alt="" src="./club.svg?v=faed8c22e8e0">Graphogram</a></h1>
+  <h1><img alt="" src="./club.svg?v=faed8c22e8e0"><span class="brand"><a href="https://kggalvin.github.io/gamebrain/playtest/">← Game Deck</a>Graphogram</span></h1>
   <nav id="views" aria-label="Viewpoint">
    <button id="circle" data-do="circle" aria-pressed="false"><span data-icon="circle"></span>Circle</button>
    <button id="across" data-do="across" aria-pressed="true"><span data-icon="across"></span>Across</button>
@@ -52,29 +53,77 @@
  <section id="panorama" aria-label="Across the room"></section>
  <section id="floor" aria-label="Club table" data-view="across">
   <div id="stage"></div>
-  <button id="floorLive" data-do="stopFloor" hidden></button>
+  <div id="floorStatus" hidden>
+   <button id="floorLive" data-do="stopFloor" hidden></button>
+   <button id="joinFloor" data-do="joinFloor" hidden>Share my mic</button>
+  </div>
   <output id="cueFlash" aria-live="polite" hidden></output>
   <button id="detach" data-do="end" hidden></button>
   <button id="listen" data-do="listen" hidden>Enable sound</button>
   <p id="dragHint"><span data-icon="drag"></span>Drag your seat to move.</p>
  </section>
  <aside id="desk" hidden aria-label="View, seats and chat">
+  <div id="roomControls">
+  <section id="roomSound" aria-labelledby="audioTitle">
+   <div class="sectionTitle"><h2 id="audioTitle">Audio connections</h2><button data-do="stopFloor" id="normal" hidden>End</button></div>
+   <fieldset id="connectionMode" aria-labelledby="audioTitle" aria-describedby="modeInfo">
+    <label><input type="radio" id="single" name="links" checked>One at a time</label>
+    <label><input type="radio" id="multiple" name="links">Multiple</label>
+   </fieldset>
+   <p id="modeInfo">The host sets the audio mode.</p>
+   <div class="roomButtons">
+    <button id="everyone" data-do="floor" data-val="all" aria-pressed="false">Everyone</button>
+    <button id="broadcast" data-do="floor" data-val="one" aria-pressed="false">Speak to all</button>
+   </div>
+   <p id="floorNote">Cues play for everyone.</p>
+   <div class="roomButtons samples" aria-label="Send a cue to everyone">
+    <button data-do="cue" data-val="bell"><span data-icon="bell"></span>Bell</button>
+    <button data-do="cue" data-val="knock"><span data-icon="knock"></span>Knock</button>
+    <button data-do="cue" data-val="count" title="Four beats at 120 BPM"><span data-icon="count"></span>Count in</button>
+   </div>
+  </section>
+  <section id="seating">
+   <div class="deskTop"><h2 id="roomLabel">Seats</h2><button id="audioMode" data-do="audioMode" title="Audio settings" hidden></button><button id="roomCode" data-do="invite" hidden></button></div>
+   <div id="directory" aria-label="Seats"></div>
+   <div class="management">
+    <button id="add" data-do="add"><span data-icon="plus"></span>Add agent</button>
+    <button id="space" data-do="space"><span data-icon="space"></span>Re-space</button>
+   </div>
+  </section>
+  <section id="line" aria-label="Chat">
+   <section id="mixer" hidden aria-label="My audio connections">
+    <div class="sectionTitle">
+     <h2 id="mixCount">Connections</h2>
+     <button id="endAll" data-do="endAll" hidden>Disconnect all</button>
+    </div>
+    <div id="routes"></div>
+    <p id="mixHint"></p>
+    <button id="checkVoices" class="btn" data-do="checkVoices" hidden>Hear agents together</button>
+   </section>
+   <div class="linkbar"><h2 id="connection" aria-live="polite">Chat</h2>
+    <button id="hear" class="btn" data-do="hear" hidden><span data-icon="sound"></span><span>Replay voice</span></button>
+   </div>
+   <p id="idle" class="sub">Select a number to connect.</p>
+   <div id="talk" hidden>
+    <div id="messages" role="log" aria-label="Conversation"></div>
+    <p id="agentState" role="status"></p>
+    <form id="messageForm">
+      <input id="message" aria-label="Message" maxlength="240" placeholder="Type a message…" autocomplete="off">
+      <button type="submit" aria-label="Send message"><span data-icon="send"></span></button>
+    </form>
+    <div id="game" hidden></div>
+   </div>
+  </section>
+  <div id="deskFoot"><a href="https://kggalvin.github.io/gamebrain/playtest/">Game Deck</a><button type="button" data-rate="graph" title="Rate this game" aria-label="Rate this game" aria-haspopup="dialog"><span aria-hidden="true">☆</span> <span>Rate</span></button><button data-do="rooms">Room options</button><button data-do="help">Help</button></div>
+  </div>
   <div id="viewControls">
-  <div id="pov">
-   <div class="sectionTitle">
-    <h2>Point of view</h2>
-    <button type="button" id="resetPov" title="Reset both widths">Reset</button>
-   </div>
-   <div class="sliders">
-    <div class="slider"><label for="near">Near width</label><output id="nearValue" for="near">0%</output>
-     <input id="near" type="range" min="0" max="45" value="0" step="1" aria-describedby="units">
-    </div>
-    <div class="slider"><label for="far">Far width</label><output id="farValue" for="far">75%</output>
-     <input id="far" type="range" min="20" max="220" value="75" step="1" aria-describedby="units">
-    </div>
-   </div>
-   <span id="units" class="sr">Near width starts at the bottom of your portrait. Far width is measured at the opposite portrait. Both are percentages of the distance between those points.</span>
-   <label id="agentLink"><input type="checkbox" id="syncAgents"> Match agents to my view width</label>
+  <details id="settings">
+   <summary>Agent settings</summary>
+   <label><input type="checkbox" id="transcribe" checked>Talk to agents in English</label>
+   <p>On this device · 47 MB on first mic use with an agent.</p>
+   <label><input type="checkbox" id="improvise" checked>Let agents improvise</label>
+   <p>Local chat · 94 MB on first question, plus 18 MB for the voice. Turn off for scripted replies only.</p>
+  </details>
    <div id="colors">
     <div class="sectionTitle">
      <h2>Appearance</h2>
@@ -114,68 +163,22 @@
     </div>
    </div>
    <label id="gridRow"><input type="checkbox" id="grid"> Show grid in Across</label>
-  </div>
-  <details id="settings">
-   <summary>Settings</summary>
-   <fieldset>
-    <legend>Audio connections</legend>
-    <label><input type="radio" id="single" name="links" checked>One at a time</label>
-    <label><input type="radio" id="multiple" name="links">Multiple</label>
-    <p id="modeInfo">The host sets the audio mode for the room.</p>
-   </fieldset>
-   <label><input type="checkbox" id="transcribe" checked>Talk to agents in English</label>
-   <p>On this device · 47 MB on first mic use with an agent.</p>
-   <label><input type="checkbox" id="improvise" checked>Let agents improvise</label>
-   <p>Local chat · 94 MB on first question, plus 18 MB for the voice. Turn off for scripted replies only.</p>
-  </details>
-  </div>
-  <div id="roomControls">
-  <section id="roomSound" aria-label="Room sound">
-   <div class="sectionTitle"><h2>Room audio</h2><button data-do="stopFloor" id="normal" hidden>End</button></div>
-   <div class="roomButtons">
-    <button id="everyone" data-do="floor" data-val="all" aria-pressed="false">Everyone</button>
-    <button id="broadcast" data-do="floor" data-val="one" aria-pressed="false">Speak to all</button>
+  <div id="pov">
+   <div class="sectionTitle">
+    <h2>Point of view</h2>
+    <button type="button" id="resetPov" title="Reset both widths">Reset</button>
    </div>
-   <p id="floorNote">Use Mic to share your voice.</p>
-   <div class="roomButtons samples" aria-label="Send a cue to everyone">
-    <button data-do="cue" data-val="bell"><span data-icon="bell"></span>Bell</button>
-    <button data-do="cue" data-val="knock"><span data-icon="knock"></span>Knock</button>
-    <button data-do="cue" data-val="count" title="Four beats at 120 BPM"><span data-icon="count"></span>Count in</button>
-   </div>
-  </section>
-  <section id="seating">
-   <div class="deskTop"><h2 id="roomLabel">Seats</h2><button id="audioMode" data-do="audioMode" title="Audio settings" hidden></button><button id="roomCode" data-do="invite" hidden></button></div>
-   <div id="directory" aria-label="Seats"></div>
-   <div class="management">
-    <button id="add" data-do="add"><span data-icon="plus"></span>Add agent</button>
-    <button id="space" data-do="space"><span data-icon="space"></span>Re-space</button>
-   </div>
-  </section>
-  <section id="line" aria-label="Chat">
-   <section id="mixer" hidden aria-label="My audio connections">
-    <div class="sectionTitle">
-     <h2 id="mixCount">Connections</h2>
-     <button id="endAll" data-do="endAll" hidden>Disconnect all</button>
+   <div class="sliders">
+    <div class="slider"><label for="near">Near width</label><output id="nearValue" for="near">0%</output>
+     <input id="near" type="range" min="0" max="45" value="0" step="1" aria-describedby="units">
     </div>
-    <div id="routes"></div>
-    <p id="mixHint"></p>
-    <button id="checkVoices" class="btn" data-do="checkVoices" hidden>Hear agents together</button>
-   </section>
-   <div class="linkbar"><h2 id="connection" aria-live="polite">Chat</h2>
-    <button id="hear" class="btn" data-do="hear" hidden><span data-icon="sound"></span><span>Replay voice</span></button>
+    <div class="slider"><label for="far">Far width</label><output id="farValue" for="far">75%</output>
+     <input id="far" type="range" min="20" max="220" value="75" step="1" aria-describedby="units">
+    </div>
    </div>
-   <p id="idle" class="sub">Select a number to connect.</p>
-   <div id="talk" hidden>
-    <div id="messages" role="log" aria-label="Conversation"></div>
-    <p id="agentState" role="status"></p>
-    <form id="messageForm">
-      <input id="message" aria-label="Message" maxlength="240" placeholder="Type a message…" autocomplete="off">
-      <button type="submit" aria-label="Send message"><span data-icon="send"></span></button>
-    </form>
-    <div id="game" hidden></div>
-   </div>
-  </section>
-  <div id="deskFoot"><a href="./games/">Game Deck</a><button type="button" data-rate="graph" title="Rate this game" aria-label="Rate this game" aria-haspopup="dialog"><span aria-hidden="true">☆</span> <span>Rate</span></button><button data-do="rooms">Room options</button><button data-do="help">Help</button></div>
+   <span id="units" class="sr">Near width starts at the bottom of your portrait. Far width is measured at the opposite portrait. Both are percentages of the distance between those points.</span>
+   <label id="agentLink"><input type="checkbox" id="syncAgents"> Match agents to my view width</label>
+  </div>
   </div>
  </aside>
 </main>
@@ -187,6 +190,6 @@
 </dialog>
 <div id="notice" role="status" hidden></div>
 <noscript>Please turn on JavaScript to enter Graphogram.</noscript>
-<script type="module" src="./club.js?v=across2"></script>
+<script type="module" src="./club.js?v=audio3"></script>
 </body>
 </html>

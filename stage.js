@@ -1,5 +1,5 @@
 import {interior,drawRoom} from './interior.js?v=0c571e3f0fe6'
-import {Tubes,connectionsFor} from './tubes.js?v=61d4713cf8c3'
+import {Tubes,connectionsFor} from './tubes.js?v=audio3'
 import {portrait} from './people.js?v=0c571e3f0fe6'
 import {Portraits} from './portrait-feed.js?v=995bac9b348a'
 import {symbol,symbols,symbolAt,seatNumber,wrap,signed,unit,drawFields,mix,circleLayout,halfPortraitHeight,turnStep} from './panorama.js?v=0c571e3f0fe6'

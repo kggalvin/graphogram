@@ -41,6 +41,15 @@ export function audience(s,id){
   const {kind,by}=s.floor
   return s.seats.filter(q=>!q.agent&&q.id!==id&&(kind==='all'||id===by||q.id===by)).map(q=>q.id)
 }
+// Bots are visual endpoints for a room-wide waveform. They never receive
+// a media stream or an instruction to process the broadcast.
+export function visualAudience(s,id){
+  if(!s.floor)return audience(s,id)
+  const seat=s.seats.find(q=>q.id===id)
+  if(!seat||seat.agent)return []
+  if(s.floor.kind==='one'&&s.floor.by!==id)return [s.floor.by]
+  return s.seats.filter(q=>q.id!==id).map(q=>q.id)
+}
 const emptySeat='That seat is no longer here.'
 const closed='This club has closed. Ask the host for a new link.'
 
@@ -547,7 +556,7 @@ export class Room {
     const seat=this.state?.seats.find(s=>s.id===from&&!s.agent)
     if(!seat)return
     const targets=level<0||this.state.floor?.kind==='one'&&this.state.floor.by!==from?[]:
-      audience(this.state,from).filter(id=>to.includes(id))
+      visualAudience(this.state,from).filter(id=>to.includes(id))
     this.onMeter(from,level,targets)
     if(this.board)for(const link of this.links){
       if(link.id&&link.id!==from)wire(link.conn,{type:'meter',from,level,to:targets})
@@ -563,14 +572,6 @@ export class Room {
     const prev=this.state
     if(prev&&s.reset!==prev.reset)this.cancelAdjustment('move')
     this.state=s
-    if(prev&&prev.floor?.key!==s.floor?.key){
-      // Never turn a private mic into a broadcast at someone else's request.
-      // A locally requested broadcast can keep the exact track we approved.
-      const own=s.floor?.by===s.me&&s.floor.kind===this.floorRequest?.kind&&
-        this.floorRequest.track&&this.floorRequest.track===this.lines.tracks.audio
-      this.floorRequest=null
-      if(!own)this.lines.stopMic()
-    }
     if(!this.lines){
       this.lines=new Lines({selfId:s.me,iceServers,onStream:this.onStream,onLocal:this.onLocal,
         send:(to,data)=>this.board?this._relay(s.me,to,data):wire(this.conn,{type:'signal',to,data}),
@@ -582,6 +583,16 @@ export class Room {
           }
         }})
     }
+    const mic=this.lines.tracks.audio
+    const armed=!!mic||this.lines.waiting?.has('audio')
+    if(prev?.floor?.key!==s.floor?.key){
+      // Capture belongs to the player. Room changes affect senders only.
+      // A different player cannot promote a live or pending private mic.
+      const own=s.floor?.by===s.me&&s.floor.kind===this.floorRequest?.kind&&
+        mic&&this.floorRequest.track===mic
+      this.holdBroadcast=!!(s.floor&&armed&&!own)
+      this.floorRequest=null
+    }
     let cancel=false
     const changedMode=prev&&prev.multiple!==s.multiple
     if(changedMode){
@@ -590,8 +601,6 @@ export class Room {
     if(s.multiple){
       const next=new Map()
       let focus=prev?.pair
-      const mic=this.lines.tracks.audio
-      const armed=!!mic||this.lines.waiting?.has('audio')
       for(const {id,line,ticket} of channels){
         const old=this.channels.get(id)
         if(old?.line===line){next.set(id,old);continue}
@@ -603,25 +612,26 @@ export class Room {
         const sendMic=!armed||!!(clicked&&mic&&request.mic===mic)
         next.set(id,{line,sendMic})
       }
-      if(this.channels.size&&!next.size)this.lines.stopMic()
+      if(!s.floor&&this.channels.size&&!next.size)this.lines.stopMic()
       this.channels=next
       if(!next.has(focus))focus=s.connections.at(-1)??null
       s.pair=focus
       line=next.get(focus)?.line??null
     }else{
-      if(changedMode){
-        // A muted incoming link must not become audible on downgrading.
-        const kept=this.channels.get(s.pair)
-        if(!kept?.sendMic||kept.line!==line||this.closingLines.has(s.pair))this.lines.stopMic()
-      }else if(prev&&(this.line!==line||prev.pair!==s.pair)){
+      // Preserve the exact Send choice across mode changes and later
+      // snapshots. In particular, a muted line cannot become audible just
+      // because it was the newest line when the host chose One at a time.
+      const kept=this.channels.get(s.pair)
+      let sendMic=kept&&kept.line===line?kept.sendMic:!armed
+      if(!changedMode&&prev&&(this.line!==line||prev.pair!==s.pair)){
         const clicked=s.pair&&ticket&&this.intent?.ticket===ticket&&this.intent.id===s.pair
         cancel=!!(clicked&&this.ending)
-        const keep=clicked&&!cancel&&this.intent.mic&&this.intent.mic===this.lines.tracks.audio
+        if(clicked&&!cancel&&mic&&this.intent.mic===mic)sendMic=true
         this.intent=null
         this.ending=cancel
-        if(!keep)this.lines.stopMic()
+        if(!s.floor&&!s.pair)this.lines.stopMic()
       }
-      this.channels=new Map(s.pair?[[s.pair,{line,sendMic:true}]]:[])
+      this.channels=new Map(s.pair?[[s.pair,{line,sendMic}]]:[])
     }
     for(const [id,nonce] of this.closingLines){
       if(this.channels.get(id)?.line!==nonce)this.closingLines.delete(id)
@@ -651,7 +661,7 @@ export class Room {
     }
     if(!s.multiple){
       const human=s.seats.find(q=>q.id===s.pair&&q.pair===s.me&&!q.agent)
-      if(human&&this.line&&!this.ending&&!this.intent&&!this.closingLines.has(human.id))this.lines.pair(human.id,this.line)
+      if(human&&this.line&&!this.ending&&!this.intent&&!this.closingLines.has(human.id))this.lines.route(this.channels)
       else this.lines.pair(null,null)
       return
     }
@@ -673,14 +683,25 @@ export class Room {
   }
   shareMic(id,enabled){
     const route=this.channels.get(id)
-    if(!route||!this.state?.multiple||this.closingLines.has(id))return
+    if(!route||this.state?.floor||this.closingLines.has(id))return
     route.sendMic=enabled===true
     this._route()
     this.onState(this.state)
   }
   canBroadcast(){
     const s=this.state
-    return !s?.floor||s.floor.kind==='all'||s.floor.by===s.me
+    return !s?.floor||!this.holdBroadcast&&(s.floor.kind==='all'||s.floor.by===s.me)
+  }
+  broadcastPending(){
+    const s=this.state
+    return !!(this.holdBroadcast&&this.lines?.tracks.audio&&s?.floor&&
+      (s.floor.kind==='all'||s.floor.by===s.me))
+  }
+  joinBroadcast(){
+    if(!this.broadcastPending())return
+    this.holdBroadcast=false
+    this._route()
+    this.onState(this.state)
   }
   floor(kind){
     this.floorRequest={kind,track:this.lines?.tracks.audio}
@@ -803,7 +824,7 @@ export class Room {
       if(!edge)return false
       this.closingLines.set(id,edge.line)
       this._route()
-      if(this.channels.size===this.closingLines.size)this.lines.stopMic()
+      if(!this.state.floor&&this.channels.size===this.closingLines.size)this.lines.stopMic()
       if(this._do({op:'disconnect',id,line:edge.line}))return true
       this.closingLines.delete(id)
       this._route()
@@ -811,12 +832,25 @@ export class Room {
     }
     if(id!==this.state.pair)return false
     this.ending=true
-    this.lines.pair(null,null)
-    this.lines.stopMic()
+    // Losing a private peer while broadcasting must not silence the room.
+    if(!this.state.floor){
+      this.lines.pair(null,null)
+      this.lines.stopMic()
+    }
     if(this.intent)return true // Disconnect whichever tube the host confirms.
     return this._do({op:'disconnect',id,line:this.line})
   }
-  toggleMic(){if(!this.ending&&this.canBroadcast())return this.lines?.toggleMic()}
+  toggleMic(){
+    if(this.ending||!this.lines)return
+    // Muting is always allowed, even when someone else has the floor.
+    if(!this.lines.tracks.audio&&this.state?.floor){
+      if(this.state.floor.kind==='one'&&this.state.floor.by!==this.state.me)return
+      // Switching a mic on while the group is open is an explicit opt-in.
+      this.holdBroadcast=false
+      this._route()
+    }
+    return this.lines.toggleMic()
+  }
   toggleCam(){return this.lines?.toggleCam()}
   _data(from,m){
     if(this.closed||this.closingLines.has(from)||!this.channels.has(from)||

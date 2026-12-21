@@ -27,7 +27,7 @@ On phones, Across sits above the full Circle. Tap the caret by **Settings & chat
 
 ## Try a first scene
 
-In solo mode, switch to Across and drag seat 3 toward seat 2. Watch the shoulders meet in both views. Under Settings choose Multiple, connect both numbers, then use **Hear agents together**. For a game, open Help and try Blind Spot.
+In solo mode, switch to Across and drag seat 3 toward seat 2. Watch the shoulders meet in both views. Under Audio connections choose Multiple, connect both numbers, then use **Hear agents together**. For a game, open Help and try Blind Spot.
 
 ## Playing with people
 
@@ -37,10 +37,10 @@ Tap **Hear 2** to connect. Turn on **Mic**, wait for **Listening**, ask “What 
 
 Each agent can improvise in English. These are fictional characters using a small model that can get things wrong. Disconnecting from an agent clears its conversation. Chat and speech processing for your agent stay in your browser. No account or API key is required.
 
-- **Settings → Talk to agents in English** uses Vosk to transcribe your mic when you select an agent in chat and enable Send to that seat. It pauses when the agent speaks. The first use downloads about 47 MB.
-- **Settings → Let agents improvise** loads SmolLM2-135M for the first open-ended question (about 94 MB), then an English voice for generated replies (18 MB with sound on). Disable it to keep just the scripted replies. Downloads can take a while, especially on mobile. The game falls back to scripted lines if the local chat model cannot load. Software and model credits are in `speech/NOTICE.txt`.
+- **Agent settings → Talk to agents in English** uses Vosk to transcribe your mic when you select an agent in chat and enable Send to that seat. It pauses when the agent speaks. The first use downloads about 47 MB.
+- **Agent settings → Let agents improvise** loads SmolLM2-135M for the first open-ended question (about 94 MB), then an English voice for generated replies (18 MB with sound on). Disable it to keep just the scripted replies. Downloads can take a while, especially on mobile. The game falls back to scripted lines if the local chat model cannot load. Software and model credits are in `speech/NOTICE.txt`.
 
-- **Settings → Audio connections** lets the host set the mode for the entire room. **One at a time** is the default. Tap a free number or face to connect. Tap another to switch, or tap the same one to disconnect.
+- **Audio connections** lets the host set the mode for the entire room. **One at a time** is the default. Tap a free number or face to connect. Tap another to switch, or tap the same one to disconnect.
 - In **Multiple**, tap seats independently to create or remove direct connections. With eight seats, each player can have seven links. Connect to two friends and you can hear both. They can hear each other only if they connect directly. Returning to **One at a time** keeps the newest compatible pairs and closes extra lines.
 - The **Connections** panel has a **Send** switch for sharing your mic and a **Hear** switch for local playback on each line. The Mic and Sound buttons control all lines together. When a person joins while your mic is already on, Send starts off for that person. If your mic is off, check Send before turning it on. Use headphones to prevent acoustic spill.
 - Choose a number in the **Chat** column to send text privately, play Blind Spot or speak with one agent. Switching the chat leaves human audio alone. Messages, drafts and agent memory stay with that connection until it closes. Each player's conversation with an agent runs locally. In solo mode, connect two agents and choose **Hear agents together** to test overlapping greetings and individual Hear controls.
@@ -55,7 +55,7 @@ Each agent can improvise in English. These are fictional characters using a smal
 
 **Invite** copies a link to the current room. For a separate table, choose **Invite → Start invite-only room**. Share the three-letter code or the new link privately and keep the host tab open. Choose [Open solo](https://kggalvin.github.io/graphogram/?solo) to play with the agents on your device.
 
-Mic, camera and speaker controls sit at the bottom on phones and at the top on larger screens. Camera and mic start off. A live mic can follow your deliberate tap on an available person. Your mic switches off when the last connection ends. Everyone in the room can see an enabled camera. Cameras appear in color. Choose **Settings → Black-and-white cameras** to change your local view. The browser uses [MediaPipe Selfie Segmentation](https://github.com/google-ai-edge/mediapipe) or a fixed cutout, and some background may show through.
+Mic, camera and speaker controls sit at the bottom on phones and at the top on larger screens. Camera and mic start off. A live mic can follow your deliberate tap on an available person. Your microphone stays on when you change modes. Disconnecting the last private line outside room audio switches it off. Everyone in the room can see an enabled camera. Cameras appear in color. Choose **Appearance → Camera video → B&W** to change your local view. The browser uses [MediaPipe Selfie Segmentation](https://github.com/google-ai-edge/mediapipe) or a fixed cutout, and some background may show through.
 
 Both skins for the eight portraits use [MakeHuman’s CC0 mesh data](https://github.com/makehumancommunity/makehuman/blob/master/LICENSE.md), with geometry credits in `people.js` and `wireframe.js`. Bundled software and font notices are in `vision/`, `peer-licenses.txt` and `fonts/`.
 
@@ -69,6 +69,6 @@ Authored responses use prerecorded [Kokoro](https://huggingface.co/hexgrad/Kokor
 
 ### Room audio
 
-Anyone can tap **Everyone** to open group audio or **Speak to all** to take the floor. A live mic follows its owner's own request. When someone else changes the mode, your mic switches off. Use **Mic** to join an open group. Everyone present and anyone joining can hear live room mics. **End** restores the earlier private connections with mics off. Private chat stays on its selected line.
+Anyone can tap **Everyone** to open group audio or **Speak to all** to take the floor. A live mic follows its owner's own request. If another player opens the room, **Mic held** keeps your existing mic live on your device without broadcasting it. Choose **Share my mic** to join Everyone. If your mic is off, tap **Mic** to join. Everyone present and anyone joining can hear live room mics. **End** restores the private connections and their Send settings. Each enabled connection shows a wave, including the agents you can use for practice. Only the selected agent responds on a private line. Private chat stays on its selected line.
 
 **Bell**, **Knock** and **Count in** reach all browsers, including people outside your audio connections. Tap once in the page to enable audio. Sound off keeps the visual cue. The four-beat count runs at 120 BPM. Playback accounts for estimated connection latency, though browsers and networks can introduce delay.

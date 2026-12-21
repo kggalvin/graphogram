@@ -234,7 +234,9 @@ export class Tubes {
     const ctx=this.voice?.audio
     // Only legacy snapshots imply mic consent from the pair. On modern
     // snapshots a missing grant never opens a new route.
-    const sending=q=>(q.sendMic??!Array.isArray(me.connections))&&(!q.bot||q.id===s.pair)
+    // Chat focus selects the agent that talks back. Every enabled line
+    // still gets a copy of the same outgoing waveform.
+    const sending=q=>q.sendMic??!Array.isArray(me.connections)
     this.me=s.me
     this.destinations=seats.filter(sending).map(q=>q.id)
     const micChanged=this.local.set(ctx,me.stream)
@@ -265,9 +267,12 @@ export class Tubes {
     for(const q of s.players){
       if(q===me)continue
       for(const id of connectionsFor(q)){
-        if(id===s.me||id<=q.id||!roster.has(id))continue
-        const key=q.id+'/'+id
-        monitors.set(key,this.monitors.get(key)??new Monitor(q.id,id))
+        if(id===s.me||id===q.id||!roster.has(id))continue
+        // Broadcasts to agents may have no reverse edge. Draw them even
+        // when the agent's ID sorts before the speaker's, once per pair.
+        const [a,b]=q.id<id?[q.id,id]:[id,q.id]
+        const key=a+'/'+b
+        if(!monitors.has(key))monitors.set(key,this.monitors.get(key)??new Monitor(a,b))
       }
     }
     this.monitors=monitors

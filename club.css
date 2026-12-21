@@ -99,14 +99,14 @@ main{display:grid;grid-template-columns:minmax(0,1fr) clamp(290px,24vw,350px);mi
 #desk .slider input{
  background:repeating-linear-gradient(90deg,var(--rule) 0 1px,transparent 1px 100%) 50% 50% / calc((100% - 14px) / 10) 7px repeat-x
 }
-#pov{order:0;border-bottom:1px solid var(--rule);padding:22px 0 20px}
-.sectionTitle{margin-bottom:17px}
+#pov{border-top:1px solid var(--rule);padding:12px 0;margin-top:10px}
+.sectionTitle{margin-bottom:9px}
 #resetColors,#resetPov,#roomCode,.hint,.subtle,#deskFoot{font-size:13px;color:var(--muted)}
 #resetColors:hover,#resetPov:hover,#roomCode:hover,#deskFoot button:hover,#deskFoot a:hover,.hint:hover,.subtle:hover{text-decoration:underline}
-#colors{border-top:1px solid var(--rule);margin-top:18px;padding-top:16px}
-#colors .sectionTitle{margin-bottom:10px}
-.blendRow{display:flex;align-items:center;justify-content:space-between;font-size:14px;gap:8px;margin-bottom:10px}
-.blendRow select{background:white;padding:5px 8px;border:1px solid #aaa;border-radius:0;cursor:pointer;min-width:48%}
+#colors{padding-top:10px}
+#colors .sectionTitle{margin-bottom:6px}
+.blendRow{display:flex;align-items:center;justify-content:space-between;font-size:14px;gap:8px;margin-bottom:5px}
+.blendRow select{background:white;padding:4px 8px;border:1px solid #aaa;border-radius:0;cursor:pointer;min-width:48%}
 .sliders{display:grid;gap:9px}
 .slider{display:grid;grid-template-columns:1fr auto;align-items:center}
 .slider label,.slider output{font-size:14px}
@@ -152,16 +152,14 @@ main{display:grid;grid-template-columns:minmax(0,1fr) clamp(290px,24vw,350px);mi
 .management button:disabled{color:#888}
 #deskFoot{margin-top:auto;border-top:1px solid var(--rule);padding:13px 0;min-height:48px}
 #deskFoot button{min-height:25px}
-#settings{order:2;border-top:1px solid var(--rule);padding:13px 0;font-size:14px}
+#settings{border-bottom:1px solid var(--rule);padding:10px 0;font-size:14px}
 #settings summary{cursor:pointer;font-weight:550}
-#settings fieldset{padding:0;border:0;margin:14px 0 10px}
-#settings legend{padding:0;margin:0 0 4px;color:var(--muted)}
 #settings label{display:flex;align-items:center;gap:8px;min-height:32px;cursor:pointer}
-#settings label:has(:disabled){cursor:default;color:var(--muted)}
-#settings input{appearance:auto;width:15px;height:15px;margin:0;padding:0;accent-color:var(--text)}
+#connectionMode label:has(:disabled){cursor:default;color:var(--muted)}
+#settings input,#connectionMode input{appearance:auto;flex-shrink:0;width:15px;height:15px;margin:0;padding:0;accent-color:var(--text)}
 #settings p,#agentState{font-size:13px;color:var(--muted);overflow-wrap:anywhere}
 #settings p{margin-left:23px}
-#settings{scroll-margin:12px}
+#roomSound{scroll-margin:12px}
 #modeInfo{margin-top:4px}
 #audioMode,#endAll{font-size:13px;color:var(--muted);min-height:26px}
 #audioMode:hover,#endAll:hover{text-decoration:underline}
@@ -185,7 +183,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) clamp(290px,24vw,350px);mi
 #mixHint{margin-top:8px;font-size:13px;color:var(--muted)}
 #mixer #checkVoices{font-size:13px;width:100%;margin-top:10px;min-height:32px}
 @media(max-width:900px){
- #settings{scroll-margin-top:calc(var(--bar) + 12px)}
+ #roomSound{scroll-margin-top:calc(var(--bar) + 12px)}
  #routes{grid-template-columns:minmax(84px,1fr) 54px 54px 38px}
  #routes button{min-height:38px}
 }
@@ -253,7 +251,6 @@ dialog input{display:block;margin:9px 0}
  #stage{height:min(100vw,68dvh);min-height:min(100vw,395px);scroll-margin-top:var(--bar)}
  #club:has(#desk[hidden]) #stage{height:calc(100dvh - var(--bar))}
  #desk{border-left:0;border-top:1px solid var(--rule);padding:0 4.5vw}
- #pov{padding:16px 0}
  .sliders{grid-template-columns:1fr 1fr;gap:24px}
  .sectionTitle{margin-bottom:10px}
  #agentLink{margin-top:7px}
@@ -330,7 +327,7 @@ dialog input{display:block;margin:9px 0}
  #desk.playing #line{order:-2}
  #desk.playing #seating{order:2;border-top:1px solid var(--rule);border-bottom:0}
  #deskFoot{order:2}
- #pov{order:1;border-top:1px solid var(--rule);border-bottom:0}
+ #floor[data-view=circle]+#desk #settings{border-top:1px solid var(--rule)}
  #line:has(#idle:not([hidden])){padding-bottom:8px}
  #desk:has(#talk:not([hidden])) #game{padding-bottom:16px}
  #messages{max-height:clamp(120px,25vh,275px)}
@@ -365,26 +362,23 @@ main:has(#panorama:not([hidden])):has(#desk[hidden]){
  grid-template-columns:1fr
 }
 #floor[data-view=across]+#desk{
- grid-area:2/2;flex-flow:row-reverse wrap;align-content:flex-start;border-left:1px solid var(--rule);border-top:0;
+ grid-area:2/2;flex-flow:row wrap;align-content:flex-start;border-left:1px solid var(--rule);border-top:0;
  padding:0;--pad:clamp(16px,1.85vw,32px);container-type:inline-size
 }
 #floor[data-view=across]+#desk :is(#viewControls,#roomControls){
  display:flex;flex-direction:column;padding:0 var(--pad);min-width:0;width:100%
 }
 #floor[data-view=across]+#desk :is(#viewControls,#roomControls)>*{flex-shrink:0}
-#floor[data-view=across]+#desk #pov{order:0;border:0;padding:16px 0}
-#floor[data-view=across]+#desk #seating{border-top:1px solid var(--rule)}
 #floor[data-view=across]+#desk .deskTop{flex-wrap:wrap;column-gap:6px}
-#floor[data-view=across]+#desk .sliders{grid-template-columns:1fr;gap:6px}
+#floor[data-view=across]+#desk .sliders{grid-template-columns:1fr 1fr;gap:12px}
 @container (max-width:519px){
- #floor[data-view=across]+#desk:has(#talk:not([hidden])) #roomControls{order:-1}
+ #floor[data-view=across]+#desk #viewControls{border-top:1px solid var(--rule)}
 }
 @container (min-width:520px){
  #floor[data-view=across]+#desk :is(#viewControls,#roomControls){
    height:100%;width:50%;overflow:auto;scrollbar-width:thin
  }
  #floor[data-view=across]+#desk #viewControls{border-left:1px solid var(--rule)}
- #floor[data-view=across]+#desk #seating{border-top:0}
 }
 @container (min-width:520px) and (max-width:610px){
  #desk :is(#viewControls,#roomControls){--pad:12px}
@@ -395,7 +389,9 @@ main:has(#panorama:not([hidden])):has(#desk[hidden]){
  #floor[data-view=across]+#desk .sliders{grid-template-columns:1fr 1fr;gap:24px}
 }
 
-h1 a{display:flex;align-items:center;gap:inherit}
+.brand{display:flex;flex-direction:column;line-height:1.15}
+.brand a{width:fit-content;font-size:13px;letter-spacing:0;font-weight:500;color:#51545a;padding:3px 0}
+#waiting a{display:inline-block;padding:10px;text-decoration:underline}
 h1 a:hover{text-decoration:underline}
 .drawerLabel{display:none}
 
@@ -425,7 +421,7 @@ h1 a:hover{text-decoration:underline}
 .phone #mast :is(.actions,.identity,#controls,.media){display:contents}
 .phone #mast h1{font-size:14px;grid-area:2/1/3/3;justify-self:start}
 .phone #mast h1 img{display:block;width:21px;height:21px}
-.phone #mast h1 a{gap:5px;min-height:41px}
+.phone #mast h1 a{font-size:12px;padding:4px 0 2px}
 .phone #mast :is(#mic,#cam,#sound,#invite,#leave){
  grid-row:1;width:100%;margin:0;border:0;padding:0;flex-direction:column;align-self:stretch;
  background:white;color:#252525;gap:5px;font-size:clamp(10px,2.9vw,12px);line-height:1.15
@@ -454,10 +450,9 @@ h1 a:hover{text-decoration:underline}
 .phone #club #desk :is(#roomControls,#viewControls){
  display:flex;flex-direction:column;width:100%;padding:0 var(--pad);height:auto;border:0;overflow:visible
 }
-.phone #club #desk:has(#talk:not([hidden])) #roomControls{order:-1}
 .phone #club #desk .sliders{grid-template-columns:1fr 1fr;gap:15px}
-.phone #club #desk :is(.guestLink,.management button,summary){min-height:44px}
-.phone #club #desk #settings{order:2}
+.phone #club #desk :is(.guestLink,.management button,#connectionMode label){min-height:44px}
+.phone #club #desk #settings summary{padding:4px 0}
 .phone #desk select{font-size:16px}
 .phone #notice{bottom:calc(125px + env(safe-area-inset-bottom,0px))}
 @media(max-width:360px){
@@ -472,27 +467,41 @@ h1 a:hover{text-decoration:underline}
  .phone #mast{grid-template-columns:repeat(5,1fr) 2fr .75fr;grid-template-rows:62px;padding-inline:max(10px,env(safe-area-inset-left,0px)) max(10px,env(safe-area-inset-right,0px))}
  .phone #mast #sidebar{grid-area:1/6/2/7;justify-self:center}
  .phone #mast #help{grid-area:1/7/2/8}
- .phone #mast h1,.phone #mast:before{display:none}
+ .phone #mast h1 img,.phone #mast:before{display:none}
+ .phone #mast h1{grid-area:1/6/2/7;align-self:start;justify-self:center;font-size:0}
+ .phone #mast h1 a{padding:6px 0}
+ .phone #mast #sidebar{align-self:end;min-height:0;height:33px;justify-self:center}
 }
 
-#roomSound{order:-3;flex-shrink:0;padding:18px 0 15px;border-bottom:1px solid var(--rule)}
-#roomSound .sectionTitle{margin:0 0 10px}
+#roomSound{order:-3;flex-shrink:0;padding:12px 0;border-bottom:1px solid var(--rule)}
+#roomSound .sectionTitle{margin:0 0 6px}
+#connectionMode{padding:0;border:0;min-width:0;margin:0}
+#connectionMode,.roomButtons{display:grid;gap:6px;grid-template-columns:repeat(2,minmax(0,1fr))}
+#connectionMode label{display:flex;align-items:center;justify-content:center;gap:6px;min-height:32px;font-size:14px;cursor:pointer}
+#connectionMode label:has(:checked){background:var(--wash);font-weight:600}
+#modeInfo,#floorNote{font-size:13px;color:var(--muted);margin:5px 0 8px;line-height:1.3}
+#desk .deskTop{padding-top:11px}
+#desk .management{padding-bottom:12px}
+#desk .sliders .slider{min-width:0;grid-template-columns:minmax(0,1fr) auto}
+#desk .sliders input{min-width:0}
+#pov :is(.slider label,.slider output){font-size:13px}
 #normal{font-size:14px;text-decoration:underline}
-.roomButtons{display:flex;gap:6px}
-.roomButtons button{flex:1;border:1px solid #aaa;min-height:36px;font-size:14px}
+.roomButtons.samples{grid-template-columns:repeat(3,minmax(0,1fr))}
+.roomButtons button{border:1px solid #aaa;min-height:36px;font-size:14px}
 .roomButtons.samples button{
- display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
- min-height:56px;font-size:13px;border-color:var(--rule)
+ display:flex;align-items:center;justify-content:center;gap:4px;
+ min-height:34px;font-size:13px;border-color:var(--rule)
 }
-.roomButtons.samples svg{width:18px;height:18px}
+.roomButtons.samples svg{width:15px;height:15px}
 .roomButtons.samples button:active{background:var(--text);color:white}
 .roomButtons button:hover{background:var(--wash)}
 .roomButtons button[aria-pressed=true],#floorLive,#cueFlash{color:white;background:#222}
-#floorNote{font-size:13px;color:var(--muted);margin:9px 0;min-height:18px}
-#floorLive,#cueFlash{position:absolute;z-index:9;left:50%;transform:translate(-50%,-50%);white-space:nowrap}
-#floorLive{top:50%;padding:8px 13px;font-size:14px;border:1px solid white}
+#floorStatus,#cueFlash{position:absolute;z-index:9;left:50%;transform:translate(-50%,-50%);white-space:nowrap}
+#floorStatus{top:50%;display:flex;align-items:center;gap:3px}
+#floorStatus button{padding:8px 11px;font-size:14px;border:1px solid white}
+#floorStatus #joinFloor{background:white;border-color:#222}
 #cueFlash{top:37%;font-size:clamp(17px,2vw,26px);padding:7px 17px;pointer-events:none}
 .phone #roomSound{margin-inline:0}
 .phone #club #desk #roomControls{order:-1}
 .phone #roomSound .roomButtons button{min-height:44px}
-.phone #floorLive{font-size:12px}
+.phone #floorStatus button{font-size:12px;min-height:40px}
