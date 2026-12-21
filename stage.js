@@ -1,5 +1,5 @@
 import {interior,drawRoom} from './interior.js?v=0c571e3f0fe6'
-import {Tubes,connectionsFor} from './tubes.js?v=audio3'
+import {Tubes,connectionsFor} from './tubes.js?v=audio4'
 import {portrait} from './people.js?v=0c571e3f0fe6'
 import {Portraits} from './portrait-feed.js?v=995bac9b348a'
 import {symbol,symbols,symbolAt,seatNumber,wrap,signed,unit,drawFields,mix,circleLayout,halfPortraitHeight,turnStep} from './panorama.js?v=0c571e3f0fe6'
@@ -242,12 +242,14 @@ export class Stage {
      const a=this.slots.get(q.id)||this.add(q)
      const self=q.id===s.me
      const connected=!self&&this.connected.has(q.id)
-     const focused=connected&&s.pair===q.id
+     const focused=!s.floor&&connected&&s.pair===q.id
      const avatar=q.avatar??q.portrait??index
      const artKey=[s.skin,avatar,q.number].join('/')
      const ink=mix(1<<(q.number-1)).fill
      this.root.closest('#club')?.style.setProperty('--seat'+q.number,ink)
-     const title=self?numberLabel(q)+' YOU. Drag or use the arrow keys to move.':(connected?'Disconnect from ':q.avail?'Connect to ':'Occupied · ')+numberLabel(q)+(q.bot?' · AI voice':' · Person')
+     const status=s.floor?(s.floor.kind==='all'?'Everyone · ':q.id===s.floor.by?'Talk to all · ':'Audience · '):
+       connected?'Disconnect from ':q.avail?'Connect to ':'Occupied · '
+     const title=self?numberLabel(q)+' YOU. Drag or use the arrow keys to move.':status+numberLabel(q)+(q.bot?' · AI voice':' · Person')
      if(a.facing){
        if(!this.across)a.facing.el.remove()
        else if(!a.facing.el.parentNode)this.farLayer.append(a.facing.el)
@@ -268,7 +270,7 @@ export class Stage {
        el.style.setProperty('--ink',ink)
        el.setAttribute('aria-pressed',String(connected))
        el.setAttribute('aria-current',String(focused))
-       el.classList.toggle('hcBusy',!self&&!q.avail&&!connected)
+       el.classList.toggle('hcBusy',!s.floor&&!self&&!q.avail&&!connected)
        el.title=title;el.setAttribute('aria-label',title)
      }
      const track=q.stream?.getVideoTracks().find(t=>t.readyState==='live'&&t.enabled)

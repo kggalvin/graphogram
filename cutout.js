@@ -11,6 +11,15 @@ function load(){
   document.head.append(script)
  })
 }
+// Sticky Fingers can run this in parallel with a hand detector on one frame.
+export async function createSegmenter(onResults){
+ await load()
+ const model=new window.SelfieSegmentation({locateFile:local})
+ model.setOptions({modelSelection:0,selfieMode:false,useCpuInference:true})
+ model.onResults(onResults)
+ try{await model.initialize();return model}
+ catch(e){model.close()?.catch(()=>{});throw e}
+}
 const size=320
 function canvas(w,h=w){
  const c=document.createElement('canvas')
@@ -54,12 +63,7 @@ export class Cutouts{
  }
  async start(){
    try{
-     await load()
-     if(this.stopped)return
-     const model=new window.SelfieSegmentation({locateFile:local})
-     model.setOptions({modelSelection:0,selfieMode:false,useCpuInference:true})
-     model.onResults(r=>this.draw(r.segmentationMask))
-     await model.initialize()
+     const model=await createSegmenter(r=>this.draw(r.segmentationMask))
      if(this.stopped){await model.close();return}
      this.model=model
    }catch{this.failed=true}

@@ -1,25 +1,4 @@
-import { cast } from './club-bank.js?v=995bac9b348a'
-import { synthesize, release } from './speech/voice/speech.js'
-
-// Only the actor on the other end of this line is loaded. The recording is
-// rendered locally to the speakers, never to a WebRTC mic track.
-const recordings = new Map()
-async function load(bank) {
-  if (!recordings.has(bank.file)) {
-    const url = new URL('./voices/' + bank.file, import.meta.url)
-    url.searchParams.set('v', bank.revision)
-    const request = new AbortController()
-    const timer = setTimeout(() => request.abort(), 6500)
-    recordings.set(bank.file, fetch(url, {signal: request.signal}).then(response => {
-      if (!response.ok) throw Error('Recording unavailable')
-      return response.arrayBuffer()
-    }).catch(error => {
-      recordings.delete(bank.file)
-      throw error
-    }).finally(() => clearTimeout(timer)))
-  }
-  return recordings.get(bank.file)
-}
+import { synthesize, warmup, release } from './speech/voice/speech.js'
 
 // Browser autoplay policies can leave resume() pending indefinitely.
 async function within(promise, ms) {
@@ -29,12 +8,6 @@ async function within(promise, ms) {
   })
   try { return await Promise.race([promise, limit]) }
   finally { clearTimeout(timer) }
-}
-
-async function recording(audio, bank, text) {
-  const [first, last] = bank.lines[text]
-  const data = await load(bank)
-  return within(audio.decodeAudioData(data.slice(first, last)), 3200)
 }
 
 async function installedEnglish(synth) {
@@ -54,11 +27,9 @@ async function installedEnglish(synth) {
 }
 
 export class ClubVoice {
-  constructor({ onSpeaking = () => {}, onHum = () => {}, onMix = () => {} } = {}) {
+  constructor({ onSpeaking = () => {}, onHum = () => {} } = {}) {
     this.onSpeaking = onSpeaking
     this.onHum = onHum
-    this.onMix = onMix
-    this.ensemble = new Map()
     this.generation = 0
   }
 
@@ -69,8 +40,7 @@ export class ClubVoice {
       if (!Audio) return false
       if (!this.audio || this.audio.state === 'closed') this.audio = new Audio()
       const ctx = this.audio
-      // Start this synchronously while the tap is still active. The recording
-      // can be cached and decoded before a suspended device actually wakes.
+      // Start this synchronously while the tap is still active.
       this.ready = ctx.state === 'running' ? true :
         Promise.resolve(ctx.resume()).then(() => ctx.state === 'running', () => false)
       return true
@@ -79,36 +49,38 @@ export class ClubVoice {
     }
   }
 
+  // Overlap the first voice load with generation. This starts no playback
+  // and requests neither a microphone nor a camera.
+  prepare() {
+    if (this.preparing || this.voiceReady) return
+    const pending = this.preparing = warmup().then(() => {
+      if (this.preparing === pending) this.voiceReady = true
+    }).catch(() => {
+      if (this.preparing === pending) this.preparing = null
+    })
+  }
+
   async speak(id, name, text) {
-    const bank = Object.hasOwn(cast, name) && cast[name]
-    if (!bank || !text) return false
+    if (!text) return false
     this.stop()
     const generation = this.generation
     let entry
     try {
       if (!this.unlock()) throw Error('Web Audio unavailable')
       const audio = this.audio
-      const recorded = Object.hasOwn(bank.lines, text)
       const awake = await within(this.ready, 2200)
       if (this.generation !== generation) return false
       if (!awake && audio.state !== 'running') throw Error('Playback blocked')
-      let clip
-      if (recorded) {
-        clip = await recording(audio, bank, text)
-      } else {
-        clip = await synthesize(text, audio)
-        this.voiceReady = true
-      }
+      const clip = await synthesize(text, audio)
+      this.voiceReady = true
       if (this.generation !== generation) return false
       if (audio.state !== 'running') throw Error('Playback interrupted')
       const source = audio.createBufferSource()
       const meter = audio.createAnalyser()
       meter.fftSize = 1024
       source.buffer = clip
-      if (!recorded) {
-        const rates = {Midge:1, Hector:.90, Pixel:1.06, Lulu:.96, Dizzy:1.04, Moss:.93, Moth:1.08, Coil:.98}
-        source.playbackRate.value = rates[name] || 1
-      }
+      const rates = {Midge:1, Hector:.90, Pixel:1.06, Lulu:.96, Dizzy:1.04, Moss:.93, Moth:1.08, Coil:.98}
+      source.playbackRate.value = rates[name] || 1
       source.connect(meter)
       meter.connect(audio.destination)
       entry = { id, meter, samples: new Float32Array(meter.fftSize), started: true,
@@ -132,7 +104,7 @@ export class ClubVoice {
   }
 
   // Fallback is restricted to installed English voices on this device.
-  // No fallback is queued once a recording has actually started.
+  // No fallback is queued after playback starts.
   async systemVoice(id, text, generation) {
     try {
       const synth = window.speechSynthesis
@@ -170,67 +142,9 @@ export class ClubVoice {
     }
   }
 
-  // A local sound check for a room with only one human. Every agent gets
-  // its own meter and playback path. No audio is sent to the WebRTC tracks.
-  async soundCheck(seats) {
-    this.stop()
-    if (!this.unlock()) return false
-    const audio = this.audio
-    const group = this.ensemble
-    const clips = seats.map(({id, name, text}) => {
-      const entry = {id}
-      group.set(id, entry)
-      return recording(audio, cast[name], text).then(clip => { entry.clip = clip })
-    })
-    this.onMix()
-    try {
-      await Promise.all([within(this.ready, 2200), ...clips])
-      if (group !== this.ensemble) return true
-      if (audio.state !== 'running') throw Error('Playback blocked')
-      let time = audio.currentTime + .04
-      for (const entry of group.values()) {
-        const source = entry.source = audio.createBufferSource()
-        const meter = entry.meter = audio.createAnalyser()
-        const gain = entry.gain = audio.createGain()
-        gain.gain.value = 1 / Math.sqrt(group.size)
-        meter.fftSize = 1024
-        entry.samples = new Float32Array(meter.fftSize)
-        source.buffer = entry.clip
-        source.connect(meter).connect(gain).connect(audio.destination)
-        source.onended = () => this.dropVoice(entry.id)
-        source.start(time)
-        time += .18
-      }
-      this.onMix()
-      return true
-    } catch {
-      if (group !== this.ensemble) return true
-      this.stop()
-      return false
-    }
-  }
-
-  dropVoice(id, notify = true) {
-    const entry = this.ensemble.get(id)
-    if (!entry) return
-    this.ensemble.delete(id)
-    if (entry.source) {
-      entry.source.onended = null
-      entry.source.stop()
-      entry.source.disconnect()
-      entry.meter.disconnect()
-      entry.gain.disconnect()
-    }
-    if (!this.ensemble.size) {
-      this.ensemble = new Map()
-      this.quietUntil = performance.now() + 300
-    }
-    if (notify) this.onMix()
-  }
-
   // Browser speech synthesis exposes no PCM samples.
-  sample(buffer, id) {
-    const entry = this.ensemble.get(id) || this.playing
+  sample(buffer) {
+    const entry = this.playing
     if (!entry?.meter || this.audio?.state !== 'running') {
       buffer?.fill(0)
       return 0
@@ -258,10 +172,6 @@ export class ClubVoice {
   stop() {
     this.generation++
     if (this.playing) this.finish(this.playing, true)
-    if (this.ensemble.size) {
-      for (const id of this.ensemble.keys()) this.dropVoice(id, false)
-      this.onMix()
-    }
   }
 
   // A hum is a local button you can sing. Look for one steady pitched note
@@ -288,7 +198,7 @@ export class ClubVoice {
     const timer = setInterval(() => {
       if (mic.readyState !== 'live') return this.listen(null)
       const now = performance.now()
-      if (this.playing || this.ensemble.size || now < this.quietUntil || document.hidden || ctx.state !== 'running') {
+      if (this.playing || now < this.quietUntil || document.hidden || ctx.state !== 'running') {
         root = 0
         return
       }
@@ -315,6 +225,7 @@ export class ClubVoice {
   close() {
     this.listen(null)
     this.stop()
+    this.preparing = null
     release()
     this.voiceReady = false
     this.audio?.close().catch(() => {})

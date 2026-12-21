@@ -85,15 +85,21 @@ class Channel {
   outgoing=new Signal()
   remote=new Input()
   active=false
-  set(ctx,seat,send,agent,micChanged){
+  set(ctx,seat,send,agent,micChanged,receive){
     if(this.send!==send||micChanged)this.outgoing.clear()
-    const changed=this.remote.set(ctx,seat.bot?null:seat.stream)
-    if(changed||this.agent!==agent)this.incoming.clear()
+    const changed=this.remote.set(ctx,!receive||seat.bot?null:seat.stream)
+    if(changed||this.agent!==agent||this.receive!==receive)this.incoming.clear()
     this.send=send
     this.agent=agent
+    this.receive=receive
   }
   sample(mic,voice,level){
     if(this.send)this.outgoing.push(mic)
+    // A previous private stream may still be draining after a floor change.
+    if(!this.receive){
+      this.active=this.outgoing.trace.some(Boolean)
+      return
+    }
     if(this.agent){
       if(voice?.sample&&(!voice.playing||voice.playing.id===this.agent))voice.sample(this.incoming.raw,this.agent)
       else this.incoming.raw.fill(0)
@@ -232,11 +238,22 @@ export class Tubes {
     const partners=new Set(connectionsFor(me,s.pair))
     const seats=s.players.filter(q=>q!==me&&partners.has(q.id))
     const ctx=this.voice?.audio
+    const floorChanged=this.floorKey!==s.floor?.key
+    if(floorChanged){
+      // A private waveform must never carry over into a room-wide link
+      // with the same endpoints, even if that edge keeps its data channel.
+      this.floorKey=s.floor?.key
+      this.levels.clear()
+      this.monitors.clear()
+      for(const ch of this.channels.values())ch.clear()
+      this.sent=null
+    }
     // Only legacy snapshots imply mic consent from the pair. On modern
     // snapshots a missing grant never opens a new route.
     // Chat focus selects the agent that talks back. Every enabled line
     // still gets a copy of the same outgoing waveform.
-    const sending=q=>q.sendMic??!Array.isArray(me.connections)
+    const canSend=!s.floor||s.floor.kind==='all'||s.floor.by===s.me
+    const sending=q=>canSend&&(q.sendMic??(!s.floor&&!Array.isArray(me.connections)))
     this.me=s.me
     this.destinations=seats.filter(sending).map(q=>q.id)
     const micChanged=this.local.set(ctx,me.stream)
@@ -248,19 +265,20 @@ export class Tubes {
         this.readMeter()
         this.meterTimer=setInterval(this.readMeter,80)
       }else this.sendMeter?.(-1,[])
-    }
+    }else if(this.local.track&&(floorChanged||this.destinations.join()!==this.sentTo))this.readMeter()
     for(const [id,ch] of this.channels){
       if(partners.has(id)&&roster.has(id))continue
       ch.close()
       this.channels.delete(id)
     }
-    // The focused chat is drawn last, above any coincident lines.
-    seats.sort((a,b)=>Number(a.id===s.pair)-Number(b.id===s.pair))
+    // Private focus is not part of the shared audio graph.
+    if(!s.floor)seats.sort((a,b)=>Number(a.id===s.pair)-Number(b.id===s.pair))
     for(const q of seats){
       const ch=this.channels.get(q.id)??new Channel()
       this.channels.set(q.id,ch)
-      const agent=q.bot&&(q.id===s.pair||this.voice?.ensemble?.has(q.id))
-      ch.set(ctx,q,sending(q),agent?q.id:null,micChanged)
+      const agent=!s.floor&&q.bot&&(q.id===s.pair||this.voice?.ensemble?.has(q.id))
+      const receive=!s.floor||(!q.bot&&(s.floor.kind==='all'||s.floor.by===q.id))
+      ch.set(ctx,q,sending(q),agent?q.id:null,micChanged,receive)
     }
     // One analyser and history per connection, projected into both views.
     const monitors=new Map()

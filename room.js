@@ -34,21 +34,27 @@ function latest(seat){
   seat.line=edge?.line??null
   seat.ticket=edge?.ticket??null
 }
-// Room-wide audio is a temporary overlay. Private links, chat receipts and
-// per-line preferences stay in the roster while it is active.
-export function audience(s,id){
-  if(!s.floor)return s.seats.find(q=>q.id===id)?.connections||[]
-  const {kind,by}=s.floor
-  return s.seats.filter(q=>!q.agent&&q.id!==id&&(kind==='all'||id===by||q.id===by)).map(q=>q.id)
-}
-// Bots are visual endpoints for a room-wide waveform. They never receive
-// a media stream or an instruction to process the broadcast.
-export function visualAudience(s,id){
-  if(!s.floor)return audience(s,id)
+// A shared floor changes the visible connections for every seat, including
+// agent-to-agent edges. Keep the private links and chat receipts untouched.
+export function audioConnections(s,id){
   const seat=s.seats.find(q=>q.id===id)
-  if(!seat||seat.agent)return []
-  if(s.floor.kind==='one'&&s.floor.by!==id)return [s.floor.by]
-  return s.seats.filter(q=>q.id!==id).map(q=>q.id)
+  if(!seat)return []
+  if(!s.floor)return seat.connections||[]
+  const {kind,by}=s.floor
+  return s.seats.filter(q=>q.id!==id&&(kind==='all'||id===by||q.id===by)).map(q=>q.id)
+}
+// Public audio requires human WebRTC peers. Listen-only endpoints still
+// need a matching route for the speaker, independently of their own mic.
+export function audience(s,id){
+  if(!s.floor)return audioConnections(s,id)
+  const peers=new Set(audioConnections(s,id))
+  return s.seats.filter(q=>!q.agent&&peers.has(q.id)).map(q=>q.id)
+}
+// Bots can be visual destinations of a human speaker's level, but never
+// originate meter packets, receive media or process the broadcast.
+export function visualAudience(s,id){
+  if(s.floor&&s.seats.find(q=>q.id===id)?.agent)return []
+  return audioConnections(s,id)
 }
 const emptySeat='That seat is no longer here.'
 const closed='This club has closed. Ask the host for a new link.'
